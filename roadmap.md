@@ -1,4 +1,5 @@
 # Stage one update
+- [x] Apply second uploaded menu-only wording corrections, rename Tiger Prawns and Kofta Kebab bowls, remove Mahi Mahi Bowl; prices/photos preserved, nine cards and popups verified at 1280/390 pixels, 67 tests passed; preview only
 - [x] Apply uploaded text/data-only menu corrections except Chicken; verify desktop/mobile and original item popups without publishing
 - [ ] Add Chicken protein at +$12.00 in the existing format; blocked on approved Chicken photo (no portion supplied)
 - [x] Move the existing Yelp seal above the hero headline beneath the logo, enlarge about 15%, and verify spacing and certificate enlargement at 1280, 693 and 390 pixels; preview only

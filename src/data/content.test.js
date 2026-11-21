@@ -81,22 +81,22 @@ describe("Confirmed stage-one content", () => {
   test("No duplicate menu items", () => {
     const names = menu.flatMap(c => c.items.map(i => i.name));
     expect(new Set(names).size).toBe(names.length);
-    expect(names).toHaveLength(40);
+    expect(names).toHaveLength(39);
   });
-  test("Bowls has the exact four Zaki Bowls followed by five Signature Bowls", () => {
+  test("Bowls has the exact four Zaki Bowls followed by four Signature Bowls", () => {
     const bowls = menu.find(c => c.id === "bowls").items;
     expect(bowls.map(i => [i.group, i.name])).toEqual([
       ["Zaki Bowls", "Zaki Chicken Bowl"], ["Zaki Bowls", "Gyro Bowl"],
       ["Zaki Bowls", "Falafel Bowl"], ["Zaki Bowls", "Hummus Bowl"],
-      ["Signature Bowls", "Salmon Bowl"], ["Signature Bowls", "Shrimp Bowl"],
-      ["Signature Bowls", "Mahi Mahi Bowl"], ["Signature Bowls", "Lamb Chops Bowl"],
-      ["Signature Bowls", "Kofta Kabab Bowl"],
+      ["Signature Bowls", "Salmon Bowl"], ["Signature Bowls", "Tiger Prawns Bowl"],
+      ["Signature Bowls", "Lamb Chops Bowl"],
+      ["Signature Bowls", "Kofta Kebab Bowl"],
     ]);
   });
   test("Bowl prices use the confirmed Kofta price while others are preserved", () => {
     const bowls = menu.find(c => c.id === "bowls").items;
     expect(bowls.map(i => i.variants?.[0]?.price ?? i.price ?? null)).toEqual([
-      "$17.00", "$17.00", "$17.00", "$20.00", "$24.00", "$24.00", "$24.00", "$30.00", "$26.00",
+      "$17.00", "$17.00", "$17.00", "$20.00", "$24.00", "$24.00", "$30.00", "$26.00",
     ]);
   });
   test("French Fry Bowl is removed while both fries sides remain", () => {
@@ -107,21 +107,20 @@ describe("Confirmed stage-one content", () => {
     ["Zaki Chicken Bowl", "Grilled chicken tenderloins seasoned with za’atar, sumac, and paprika, served with basmati rice, our house side salad, and garlic sauce."],
     ["Gyro Bowl", "Slow-roasted lamb-and-beef gyro served with basmati rice, our house side salad, and creamy tzatziki."],
     ["Falafel Bowl", "Falafel made with ground chickpeas, parsley, green onion, and cumin, served with basmati rice, our house side salad, and tzatziki."],
-    ["Hummus Bowl", "Creamy hummus finished with a decorative swirl and flavorful garnishes, paired with our house side salad, your choice of side sauce, and four toasted pita triangles."],
-    ["Salmon Bowl", "Salmon seasoned with our house Mediterranean spice blend, served with basmati rice and our house side salad."],
-    ["Shrimp Bowl", "Three succulent tiger prawns seasoned with aromatic Mediterranean-inspired spices, served over basmati rice with our fresh house side salad."],
-    ["Mahi Mahi Bowl", "Mahi mahi seasoned with a fragrant blend of herbs and Mediterranean-inspired spices, served with basmati rice and our house side salad."],
+    ["Hummus Bowl", "Creamy hummus topped with olive oil and paprika, served with our house side salad, your choice of sauce, and four toasted pita triangles."],
+    ["Salmon Bowl", "Grilled salmon seasoned with lemon, herbs, and our house Mediterranean spice blend, served with basmati rice and our house side salad."],
+    ["Tiger Prawns Bowl", "Three tiger prawns marinated with paprika, lemon, and a hint of coriander, served over basmati rice with our house side salad."],
     ["Lamb Chops Bowl", "Grilled lamb chops served over basmati rice with our house side salad, charred tomato, red onion, and serrano pepper, plus a side of hummus and four toasted pita triangles."],
-    ["Kofta Kabab Bowl", "Tender, char-grilled lamb and Wagyu beef kofta blended with parsley, onion, and Mediterranean spices. Served with basmati rice, house salad, charred vegetables, hummus, and four toasted pita triangles."],
+    ["Kofta Kebab Bowl", "Tender, char-grilled lamb and Wagyu beef kofta blended with parsley, onion, and Mediterranean spices. Served with basmati rice, our house side salad, charred vegetables, hummus, and four toasted pita triangles."],
   ]) test(`${name} contains only its supplied ingredients and accompaniments`, () => {
     const item = menu.find(c => c.id === "bowls").items.find(i => i.name === name);
     expect(item.variants?.[0]?.description ?? item.description).toBe(description);
   });
   for (const [name, filename] of [
-    ["Hummus Bowl", "hummus-bowl.png"], ["Kofta Kabab Bowl", "kofta-kabab-bowl.jpg"], ["Mahi Mahi Bowl", "mahi-mahi-bowl.png"],
+    ["Hummus Bowl", "hummus-bowl.png"], ["Kofta Kebab Bowl", "kofta-kabab-bowl.jpg"],
     ["Zaki Chicken Bowl", "chicken-bowl-white.jpg"], ["Gyro Bowl", "gyro-bowl-white.jpg"],
     ["Falafel Bowl", "falafel-bowl-white.jpg"], ["Salmon Bowl", "salmon-bowl.jpg"],
-    ["Shrimp Bowl", "shrimp-bowl.jpg"], ["Lamb Chops Bowl", "lamb-chops-bowl.jpg"],
+    ["Tiger Prawns Bowl", "shrimp-bowl.jpg"], ["Lamb Chops Bowl", "lamb-chops-bowl.jpg"],
   ]) test(`${name} uses its approved photo`, () => {
     expect(menu.find(c => c.id === "bowls").items.find(i => i.name === name).image.endsWith(`/${filename}`)).toBe(true);
   });
@@ -149,9 +148,9 @@ describe("Confirmed stage-one content", () => {
   });
   test("Shrimp portion is three tiger prawns while Lamb Chops stays three pieces", () => {
     const bowls = menu.find(c => c.id === "bowls").items;
-    expect(bowls.find(i => i.name === "Shrimp Bowl").variants[0].label).toBe("3 tiger prawns");
+    expect(bowls.find(i => i.name === "Tiger Prawns Bowl").variants[0].label).toBe("3 tiger prawns");
     expect(bowls.find(i => i.name === "Lamb Chops Bowl").variants[0].label).toBe("3 pieces");
-    expect(bowls.find(i => i.name === "Kofta Kabab Bowl").variants[0].label).toBe("3 skewers");
+    expect(bowls.find(i => i.name === "Kofta Kebab Bowl").variants[0].label).toBe("3 skewers");
   });
 });
 describe("Add a Protein section", () => {
@@ -162,8 +161,8 @@ describe("Add a Protein section", () => {
       ["Salmon", "+$12.00", "8 oz"], ["Tiger Prawns", "+$15.00", "3 pieces"], ["Lamb Chops", "+$20.00", "3 pieces"], ["Kofta Kebab", "+$17.00", "3 skewers"],
     ]);
   });
-  test("keeps the Kofta Kabab Bowl at $26.00", () => {
-    const bowl = menu.find(c => c.id === "bowls").items.find(i => i.name === "Kofta Kabab Bowl");
+  test("keeps the Kofta Kebab Bowl at $26.00", () => {
+    const bowl = menu.find(c => c.id === "bowls").items.find(i => i.name === "Kofta Kebab Bowl");
     expect(bowl.variants[0].price).toBe("$26.00");
   });
 });
@@ -174,10 +173,10 @@ test("Drinks lists only Soft Drink and Bottled Water at $3.00", () => {
 });
 
 test("Featured posters link to the three confirmed bowls in the requested starting order", () => {
-  expect(featuredBowls.map(bowl => bowl.name)).toEqual(["Lamb Chops Bowl", "Salmon Bowl", "Kofta Kabab Bowl"]);
+  expect(featuredBowls.map(bowl => bowl.name)).toEqual(["Lamb Chops Bowl", "Salmon Bowl", "Kofta Kebab Bowl"]);
   const bowls = menu.find(category => category.id === "bowls").items;
   expect(featuredBowls.map(feature => bowls.find(bowl => bowl.name === feature.name)?.variants?.[0]?.price)).toEqual(["$30.00", "$24.00", "$26.00"]);
-  expect(featuredBowls.map(feature => menuItemAnchor(feature.name))).toEqual(["dish-lamb-chops-bowl", "dish-salmon-bowl", "dish-kofta-kabab-bowl"]);
+  expect(featuredBowls.map(feature => menuItemAnchor(feature.name))).toEqual(["dish-lamb-chops-bowl", "dish-salmon-bowl", "dish-kofta-kebab-bowl"]);
 });
 
 for (const [name, price] of [["Kofta Kebab", "+$17.00"]]) {
@@ -185,9 +184,9 @@ for (const [name, price] of [["Kofta Kebab", "+$17.00"]]) {
     expect(menu.find(c => c.id === "add-a-protein")?.items.find(i => i.name === name)?.variants?.[0]?.price).toBe(price);
   });
 }
-test("Mahi Mahi is removed only from protein add-ons", () => {
+test("Mahi Mahi is removed from bowls and protein add-ons", () => {
   expect(menu.find(c => c.id === "add-a-protein")?.items.map(i => i.name)).not.toContain("Mahi Mahi");
-  expect(menu.find(c => c.id === "bowls")?.items.map(i => i.name)).toContain("Mahi Mahi Bowl");
+  expect(menu.find(c => c.id === "bowls")?.items.map(i => i.name)).not.toContain("Mahi Mahi Bowl");
 });
 test("Kofta Kebab protein remains three skewers", () => {
   expect(menu.find(c => c.id === "add-a-protein")?.items.find(i => i.name === "Kofta Kebab")?.variants?.[0]?.label).toBe("3 skewers");
@@ -195,3 +194,9 @@ test("Kofta Kebab protein remains three skewers", () => {
 test("Baklava serving contains two pieces", () => {
   expect(menu.find(c => c.id === "desserts")?.items.find(i => i.name === "Baklava")?.variants?.[0]?.label).toBe("2 pieces");
 });
+
+for (const name of ["Chicken Shawarma", "Gyro the Hero", "Chicken Gyro", "Revenge of the Falafel", "Veggie Gyro"]) {
+  test(`${name} remains $13.00 after menu wording corrections`, () => {
+    expect(menu.find(c => c.id === "pita-wraps")?.items.find(i => i.name === name)?.variants?.[0]?.price).toBe("$13.00");
+  });
+}

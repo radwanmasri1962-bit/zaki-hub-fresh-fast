@@ -14,7 +14,6 @@ import salmonBowl from "@/assets/salmon-bowl.jpg.asset.json";
 import shrimpBowl from "@/assets/shrimp-bowl.jpg.asset.json";
 import hummusBowl from "@/assets/hummus-bowl.png.asset.json";
 import koftaBowl from "@/assets/kofta-kabab-bowl.jpg.asset.json";
-import mahiBowl from "@/assets/mahi-mahi-bowl.png.asset.json";
 import chickenGyro from "@/assets/chicken-gyro.png.asset.json";
 import veggieGyro from "@/assets/veggie-gyro.png.asset.json";
 import hummus from "@/assets/hummus.jpeg.asset.json";
@@ -48,7 +47,7 @@ export type MenuCategory = { id: string; title: string; heading?: string; intro?
 export const featuredBowls = [
   { name: "Lamb Chops Bowl", selector: "Lamb Chops", poster: lambPoster.url },
   { name: "Salmon Bowl", selector: "Salmon", poster: salmonPoster.url },
-  { name: "Kofta Kabab Bowl", selector: "Kofta Kabab", poster: koftaPoster.url },
+  { name: "Kofta Kebab Bowl", selector: "Kofta Kabab", poster: koftaPoster.url },
 ];
 
 export const signatureItems = [
@@ -73,22 +72,19 @@ export const menu: MenuCategory[] = [
       { label: "Standard", price: "$17.00", description: "Falafel made with ground chickpeas, parsley, green onion, and cumin, served with basmati rice, our house side salad, and tzatziki." },
     ], image: falafelBowl.url, imageAlt: "Zaki falafel bowl with rice, salad and sauce" },
     { name: "Hummus Bowl", group: "Zaki Bowls", variants: [
-      { label: "Standard", price: "$20.00", description: "Creamy hummus finished with a decorative swirl and flavorful garnishes, paired with our house side salad, your choice of side sauce, and four toasted pita triangles." },
+      { label: "Standard", price: "$20.00", description: "Creamy hummus topped with olive oil and paprika, served with our house side salad, your choice of sauce, and four toasted pita triangles." },
     ], image: hummusBowl.url, imageAlt: "Hummus bowl with house side salad and toasted pita triangles" },
     { name: "Salmon Bowl", group: "Signature Bowls", variants: [
-      { label: "Standard", price: "$24.00", description: "Salmon seasoned with our house Mediterranean spice blend, served with basmati rice and our house side salad." },
+      { label: "Standard", price: "$24.00", description: "Grilled salmon seasoned with lemon, herbs, and our house Mediterranean spice blend, served with basmati rice and our house side salad." },
     ], image: salmonBowl.url, imageAlt: "Zaki salmon bowl with rice and salad" },
-    { name: "Shrimp Bowl", group: "Signature Bowls", variants: [
-      { label: "3 tiger prawns", price: "$24.00", description: "Three succulent tiger prawns seasoned with aromatic Mediterranean-inspired spices, served over basmati rice with our fresh house side salad." },
+    { name: "Tiger Prawns Bowl", group: "Signature Bowls", variants: [
+      { label: "3 tiger prawns", price: "$24.00", description: "Three tiger prawns marinated with paprika, lemon, and a hint of coriander, served over basmati rice with our house side salad." },
     ], image: shrimpBowl.url, imageAlt: "Zaki shrimp bowl with rice and salad" },
-    { name: "Mahi Mahi Bowl", group: "Signature Bowls", variants: [
-      { label: "Standard", price: "$24.00", description: "Mahi mahi seasoned with a fragrant blend of herbs and Mediterranean-inspired spices, served with basmati rice and our house side salad." },
-    ], image: mahiBowl.url, imageAlt: "Mahi mahi bowl with basmati rice and house side salad" },
     { name: "Lamb Chops Bowl", group: "Signature Bowls", variants: [
       { label: "3 pieces", price: "$30.00", description: "Grilled lamb chops served over basmati rice with our house side salad, charred tomato, red onion, and serrano pepper, plus a side of hummus and four toasted pita triangles." },
     ], image: lambChopsBowl.url, imageAlt: "Zaki lamb chops bowl with rice and salad" },
-    { name: "Kofta Kabab Bowl", group: "Signature Bowls", variants: [
-      { label: "3 skewers", price: "$26.00", description: "Tender, char-grilled lamb and Wagyu beef kofta blended with parsley, onion, and Mediterranean spices. Served with basmati rice, house salad, charred vegetables, hummus, and four toasted pita triangles." },
+    { name: "Kofta Kebab Bowl", group: "Signature Bowls", variants: [
+      { label: "3 skewers", price: "$26.00", description: "Tender, char-grilled lamb and Wagyu beef kofta blended with parsley, onion, and Mediterranean spices. Served with basmati rice, our house side salad, charred vegetables, hummus, and four toasted pita triangles." },
     ], image: koftaBowl.url, imageAlt: "Kofta kabab bowl with rice, house side salad, hummus and toasted pita triangles" },
   ] },
   { id: "add-a-protein", title: "Add a Protein", heading: "Add a Protein", intro: "Add to any bowl · Protein only", panel: true, items: [
@@ -107,19 +103,19 @@ export const menu: MenuCategory[] = [
   ] },
   { id: "pita-wraps", title: "Pita Wraps", items: [
     { name: "Chicken Shawarma", variants: [
-      { label: "Standard", price: "$13.00", description: "Chicken tenderloins seasoned with turmeric and paprika, finished with garlic sauce and wrapped with lettuce, tomato, cucumber, banana pepper, and onion." },
+      { label: "Standard", price: "$13.00", description: "Chicken tenderloins seasoned with turmeric and paprika, finished with garlic sauce and wrapped in pita with lettuce, tomato, cucumber, banana peppers, and onion." },
     ], image: shawarma.url, imageAlt: "Chicken shawarma pita with fresh vegetables" },
     { name: "Gyro the Hero", variants: [
-      { label: "Standard", price: "$13.00", description: "Slow-roasted lamb-and-beef gyro with tzatziki sauce, lettuce, tomato, cucumber, banana pepper, and onion in a pita wrap." },
+      { label: "Standard", price: "$13.00", description: "Slow-roasted lamb and beef gyro with tzatziki sauce, lettuce, tomato, cucumber, banana peppers, and onion in a pita wrap." },
     ], image: gyroHero.url, imageAlt: "Gyro the Hero pita wrap with lamb and beef and vegetables" },
     { name: "Chicken Gyro", variants: [
-      { label: "Standard", price: "$13.00", description: "Chicken tenderloins with tzatziki sauce, lettuce, tomato, cucumber, banana pepper, and onion in a pita wrap." },
+      { label: "Standard", price: "$13.00", description: "Grilled chicken tenderloins with tzatziki sauce, lettuce, tomato, cucumber, banana peppers, and onion in a pita wrap." },
     ], image: chickenGyro.url, imageAlt: "Chicken gyro pita wrap with fresh vegetables and sauce" },
     { name: "Revenge of the Falafel", variants: [
-      { label: "Standard", price: "$13.00", description: "Falafel with hummus, parsley, cumin, lettuce, tomato, cucumber, banana pepper, and onion in a pita wrap." },
+      { label: "Standard", price: "$13.00", description: "House falafel (chickpeas, parsley, cumin) with hummus, garlic sauce, lettuce, tomato, cucumber, banana peppers, and onion in a pita wrap." },
     ], image: falafel.url, imageAlt: "Revenge of the Falafel wrap with falafel and fresh vegetables" },
     { name: "Veggie Gyro", variants: [
-      { label: "Standard", price: "$13.00", description: "Hummus with lettuce, tomato, cucumber, banana pepper, red onion, pickles, and pickled cabbage in a pita wrap." },
+      { label: "Standard", price: "$13.00", description: "Hummus with pickles, pickled cabbage, garlic sauce, lettuce, tomato, cucumber, banana peppers, and red onion in a pita wrap." },
     ], image: veggieGyro.url, imageAlt: "Veggie gyro pita wrap with hummus and fresh vegetables" },
     { name: "Make It a Combo", price: "$20.00", highlight: true, description: "Make any of the wraps above a combo with golden French fries and an ice-cold Coca-Cola.", image: combo.url, imageAlt: "Example pita wrap combo with French fries and Coca-Cola" },
   ] },
