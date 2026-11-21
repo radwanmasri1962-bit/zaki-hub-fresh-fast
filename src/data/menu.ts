@@ -1,5 +1,4 @@
 import pSalmon from "@/assets/protein-salmon-fillet.png.asset.json";
-import pMahi from "@/assets/protein-mahi-mahi.png.asset.json";
 import pShrimp from "@/assets/protein-shrimps.png.asset.json";
 import pLamb from "@/assets/protein-lamb-chops.png.asset.json";
 import pKofta from "@/assets/protein-kofta-trio.png.asset.json";
@@ -96,16 +95,13 @@ export const menu: MenuCategory[] = [
     { name: "Salmon", variants: [
       { label: "8 oz", price: "+$12.00", description: "" },
     ], image: pSalmon.url, imageAlt: "Salmon protein add-on" },
-    { name: "Mahi Mahi", variants: [
-      { label: "6 oz", price: "+$12.00", description: "" },
-    ], image: pMahi.url, imageAlt: "Mahi Mahi protein add-on" },
     { name: "Tiger Prawns", variants: [
       { label: "3 pieces", price: "+$15.00", description: "" },
     ], image: pShrimp.url, imageAlt: "Tiger Prawns protein add-on" },
     { name: "Lamb Chops", variants: [
       { label: "3 pieces", price: "+$20.00", description: "" },
     ], image: pLamb.url, imageAlt: "Lamb Chops protein add-on" },
-    { name: "Kofta Kabab", variants: [
+    { name: "Kofta Kebab", variants: [
       { label: "3 skewers", price: "+$17.00", description: "" },
     ], image: pKofta.url, imageAlt: "Kofta Kabab protein add-on" },
   ] },
@@ -129,24 +125,24 @@ export const menu: MenuCategory[] = [
   ] },
   { id: "salads-healthy-options", title: "Salads & Healthy Options", items: [
     { name: "Summer Salata", variants: [
-      { label: "Standard", price: "$10.00", description: "Spring mix with tomato, cucumber, banana pepper, red onion, pickled cabbage, feta cheese, and vinaigrette." },
+      { label: "Standard", price: "$10.00", description: "Spring mix with tomato, cucumber, banana peppers, red onion, pickled cabbage, feta cheese, and vinaigrette. Add protein: chicken, gyro, or falafel +$6.00." },
     ], image: summerSalata.url, imageAlt: "Zaki Summer Salata" },
     { name: "Greek Salad", variants: [
-      { label: "Standard", price: "$12.00", description: "Juicy tomatoes, crisp cucumbers, onion, Kalamata olives, tangy banana peppers, and creamy feta, finished with vinaigrette and tzatziki." },
+      { label: "Standard", price: "$12.00", description: "Juicy tomatoes, crisp cucumbers, red onion, Kalamata olives, tangy banana peppers, and creamy feta, finished with oregano vinaigrette and a side of tzatziki. Add protein: chicken, gyro, or falafel +$6.00." },
     ], image: greekSalad.url, imageAlt: "Greek salad with tomatoes, cucumbers, onions, feta, olives, vinaigrette, and tzatziki." },
     { name: "Veggie Platter", variants: [
       { label: "Choice of 2 appetizers", price: "$20.00", description: "Choose two appetizers, served with salad and a side of fresh pita bread." },
     ], image: veggiePlatter.url, imageAlt: "Zaki veggie platter" },
     { name: "Zaki Sampler", variants: [
-      { label: "3 appetizers OR 3 dips", price: "$20.00", description: "Build a sampler with three appetizers or three dips, served with two fresh pita breads." },
+      { label: "Choice of 3 appetizers", price: "$20.00", description: "Choose any three appetizers, served with two fresh pita breads." },
     ], image: sampler.url, imageAlt: "Zaki sampler platter" },
   ] },
   { id: "appetizers", title: "Appetizers", items: [
     { name: "Hummus", variants: [
-      { label: "Standard", price: "$8.00", description: "Marinated chickpea hummus with cumin, garlic, and Fresno peppers, served with fresh pita bread." },
+      { label: "Standard", price: "$8.00", description: "Creamy chickpea hummus with tahini, lemon, and garlic, served with fresh pita bread." },
     ], image: hummusHarissa.url, imageAlt: "Zaki hummus served with fresh pita bread." },
-    { name: "Baba Ghanuj", variants: [
-      { label: "Standard", price: "$8.00", description: "Smoked eggplant with garlic puree, olive oil, and tahini, served with fresh pita bread." },
+    { name: "Baba Ghanoush", variants: [
+      { label: "Standard", price: "$8.00", description: "Smoked eggplant with tahini, garlic, lemon, and olive oil, served with fresh pita bread." },
     ], image: baba.url, imageAlt: "Zaki baba ghanuj" },
     { name: "Grape Leaves", variants: [
       { label: "6 pieces", price: "$8.00", description: "Six cold grape leaves with lemon marinade, basmati rice, parsley, and Zaki spices." },
@@ -158,13 +154,13 @@ export const menu: MenuCategory[] = [
       { label: "Standard", price: "$8.00", description: "Spicy Greek feta with fire-roasted peppers and fresh herbs, served with fresh pita bread." },
     ], image: spicyFeta.url, imageAlt: "Zaki spicy feta dip" },
     { name: "Cucumber-Yogurt Dip", variants: [
-      { label: "Standard", price: "$8.00", description: "Creamy Greek yogurt, dill, and cucumber dip served with fresh pita bread." },
+      { label: "Standard", price: "$8.00", description: "Creamy Greek yogurt dip with cucumber, garlic, and dill, served with fresh pita bread." },
     ], image: yogurtDip.url, imageAlt: "Zaki cucumber-yogurt dip" },
   ] },
   { id: "sides", title: "Sides", items: [
     { name: "Zaki Fries", variants: [
-      { label: "Small", price: "$8.00", description: "Small fresh French fries topped with feta cheese, banana peppers, and garlic sauce." },
-      { label: "Large", price: "$11.00", description: "Large fresh French fries topped with feta cheese, banana peppers, and garlic sauce." },
+      { label: "Small", price: "$8.00", description: "Fresh French fries topped with feta cheese, banana peppers, and garlic sauce." },
+      { label: "Large", price: "$11.00", description: "Fresh French fries topped with feta cheese, banana peppers, and garlic sauce." },
     ], image: fries.url, imageAlt: "Zaki fries topped with feta, banana peppers and garlic sauce" },
     { name: "Fries", variants: [
       { label: "Small", price: "$5.00", description: "A small order of Idaho fries." },
@@ -174,7 +170,7 @@ export const menu: MenuCategory[] = [
       { label: "Standard", price: "$1.00", description: "An extra side of pita bread." },
     ], image: pitaBread.url, imageAlt: "Extra side of warm pita bread." },
     { name: "Side of Sauce", variants: [
-      { label: "Standard", price: "$1.00", description: "An extra side of sauce." },
+      { label: "Standard", price: "$1.00", description: "Your choice of garlic sauce or tzatziki." },
     ], image: garlicSauce.url, imageAlt: "Extra side of Zaki garlic sauce." },
     { name: "Side of Feta", variants: [
       { label: "Standard", price: "$2.00", description: "An extra side of feta cheese." },
@@ -183,17 +179,17 @@ export const menu: MenuCategory[] = [
       { label: "Standard", price: "$6.00", description: "An extra side of rice." },
     ], image: riceSide.url, imageAlt: "Side of basmati rice." },
     { name: "Side of Meat", variants: [
-      { label: "Standard", price: "$6.00", description: "An extra side of meat; available meat choices require confirmation." },
+      { label: "Standard", price: "$6.00", description: "An extra side of chicken or gyro meat." },
     ], image: meatSide.url, imageAlt: "Extra side of seasoned gyro meat." },
   ] },
   { id: "desserts", title: "Desserts", items: [
     { name: "Baklava", variants: [
-      { label: "Standard", price: "$8.00", description: "Our signature dessert: delicate layers of golden, flaky pastry filled with walnuts and finished with a sweet syrup for a rich, satisfying crunch." },
+      { label: "2 pieces", price: "$8.00", description: "Our signature dessert: delicate layers of golden, flaky phyllo filled with walnuts and finished with honey syrup for a rich, satisfying crunch." },
     ], image: baklava.url, imageAlt: "Pieces of classic baklava with layered pastry and walnut filling." },
-    { name: "Seasonal Desserts", description: "Discover a changing selection of sweet treats, available exclusively at our shops. Visit us to see what’s in store." },
+    { name: "Seasonal Desserts", description: "Discover a changing selection of sweet treats, available exclusively at our locations. Visit us to see what's in store." },
   ] },
-  { id: "drinks", title: "Drinks & Beverages", items: [
+  { id: "drinks", title: "Drinks", items: [
     { name: "Soft Drink", price: "$3.00" },
-    { name: "Water", price: "$3.00" },
+    { name: "Bottled Water", price: "$3.00" },
   ] },
 ];

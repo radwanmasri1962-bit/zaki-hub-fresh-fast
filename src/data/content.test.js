@@ -58,7 +58,7 @@ describe("Confirmed stage-one content", () => {
     expect(contact.tiktok).toBe("https://www.tiktok.com/search?q=zaki%20grill%20columbus&t=1792884974454");
   });
   test("Menu follows the requested visible category order", () => {
-    expect(menu.filter(category => category.items.length).map(category => category.title)).toEqual(["Bowls", "Add a Protein", "Pita Wraps", "Salads & Healthy Options", "Appetizers", "Sides", "Desserts", "Drinks & Beverages"]);
+    expect(menu.filter(category => category.items.length).map(category => category.title)).toEqual(["Bowls", "Add a Protein", "Pita Wraps", "Salads & Healthy Options", "Appetizers", "Sides", "Desserts", "Drinks"]);
     expect(menu.map(category => category.id)).not.toContain("extras");
     expect(menu.map(category => category.id)).not.toContain("salads");
   });
@@ -76,12 +76,12 @@ describe("Confirmed stage-one content", () => {
     expect(price("Fries", "Large")).toBe("$8.00");
     expect(price("Tiger Prawns", "3 pieces")).toBe("+$15.00");
     expect(price("Lamb Chops", "3 pieces")).toBe("+$20.00");
-    expect(price("Baklava", "Standard")).toBe("$8.00");
+    expect(price("Baklava", "2 pieces")).toBe("$8.00");
   });
   test("No duplicate menu items", () => {
     const names = menu.flatMap(c => c.items.map(i => i.name));
     expect(new Set(names).size).toBe(names.length);
-    expect(names).toHaveLength(41);
+    expect(names).toHaveLength(40);
   });
   test("Bowls has the exact four Zaki Bowls followed by five Signature Bowls", () => {
     const bowls = menu.find(c => c.id === "bowls").items;
@@ -143,7 +143,7 @@ describe("Confirmed stage-one content", () => {
     const items = menu.find(c => c.id === "salads-healthy-options").items;
     expect(items.map(i => i.name)).toEqual(["Summer Salata", "Greek Salad", "Veggie Platter", "Zaki Sampler"]);
     expect(items[0].variants[0].price).toBe("$10.00");
-    expect(items[0].variants[0].description).toBe("Spring mix with tomato, cucumber, banana pepper, red onion, pickled cabbage, feta cheese, and vinaigrette.");
+    expect(items[0].variants[0].description).toBe("Spring mix with tomato, cucumber, banana peppers, red onion, pickled cabbage, feta cheese, and vinaigrette. Add protein: chicken, gyro, or falafel +$6.00.");
     expect(items[0].image.endsWith("/summer-salata-photo.jpeg")).toBe(true);
     expect(items[1].variants.map(v => [v.label, v.price])).toEqual([["Standard", "$12.00"]]);
   });
@@ -159,7 +159,7 @@ describe("Add a Protein section", () => {
   test("sits directly after Bowls with exact add-on prices and labels", () => {
     expect(menu.findIndex(c => c.id === "add-a-protein")).toBe(menu.findIndex(c => c.id === "bowls") + 1);
     expect(cat.items.map(i => [i.name, i.variants[0].price, i.variants[0].label])).toEqual([
-      ["Salmon", "+$12.00", "8 oz"], ["Mahi Mahi", "+$12.00", "6 oz"], ["Tiger Prawns", "+$15.00", "3 pieces"], ["Lamb Chops", "+$20.00", "3 pieces"], ["Kofta Kabab", "+$17.00", "3 skewers"],
+      ["Salmon", "+$12.00", "8 oz"], ["Tiger Prawns", "+$15.00", "3 pieces"], ["Lamb Chops", "+$20.00", "3 pieces"], ["Kofta Kebab", "+$17.00", "3 skewers"],
     ]);
   });
   test("keeps the Kofta Kabab Bowl at $26.00", () => {
@@ -168,9 +168,9 @@ describe("Add a Protein section", () => {
   });
 });
 
-test("Drinks & Beverages lists only Soft Drink and Water at $3.00", () => {
+test("Drinks lists only Soft Drink and Bottled Water at $3.00", () => {
   const drinks = menu.find(c => c.id === "drinks");
-  expect(drinks.items.map(i => [i.name, i.price])).toEqual([["Soft Drink", "$3.00"], ["Water", "$3.00"]]);
+  expect(drinks.items.map(i => [i.name, i.price])).toEqual([["Soft Drink", "$3.00"], ["Bottled Water", "$3.00"]]);
 });
 
 test("Featured posters link to the three confirmed bowls in the requested starting order", () => {
@@ -178,4 +178,20 @@ test("Featured posters link to the three confirmed bowls in the requested starti
   const bowls = menu.find(category => category.id === "bowls").items;
   expect(featuredBowls.map(feature => bowls.find(bowl => bowl.name === feature.name)?.variants?.[0]?.price)).toEqual(["$30.00", "$24.00", "$26.00"]);
   expect(featuredBowls.map(feature => menuItemAnchor(feature.name))).toEqual(["dish-lamb-chops-bowl", "dish-salmon-bowl", "dish-kofta-kabab-bowl"]);
+});
+
+for (const [name, price] of [["Kofta Kebab", "+$17.00"]]) {
+  test(`${name} has its confirmed protein add-on price`, () => {
+    expect(menu.find(c => c.id === "add-a-protein")?.items.find(i => i.name === name)?.variants?.[0]?.price).toBe(price);
+  });
+}
+test("Mahi Mahi is removed only from protein add-ons", () => {
+  expect(menu.find(c => c.id === "add-a-protein")?.items.map(i => i.name)).not.toContain("Mahi Mahi");
+  expect(menu.find(c => c.id === "bowls")?.items.map(i => i.name)).toContain("Mahi Mahi Bowl");
+});
+test("Kofta Kebab protein remains three skewers", () => {
+  expect(menu.find(c => c.id === "add-a-protein")?.items.find(i => i.name === "Kofta Kebab")?.variants?.[0]?.label).toBe("3 skewers");
+});
+test("Baklava serving contains two pieces", () => {
+  expect(menu.find(c => c.id === "desserts")?.items.find(i => i.name === "Baklava")?.variants?.[0]?.label).toBe("2 pieces");
 });

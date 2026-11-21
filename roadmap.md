@@ -1,4 +1,6 @@
 # Stage one update
+- [x] Apply uploaded text/data-only menu corrections except Chicken; verify desktop/mobile and original item popups without publishing
+- [ ] Add Chicken protein at +$12.00 in the existing format; blocked on approved Chicken photo (no portion supplied)
 - [x] Move the existing Yelp seal above the hero headline beneath the logo, enlarge about 15%, and verify spacing and certificate enlargement at 1280, 693 and 390 pixels; preview only
 - [x] Replace cream Yelp pill with pixel-preserved transparent certificate emblem at hero bottom-right and restore headline spacing; verified 95px desktop/65px mobile, 24px insets, no text overlap and accessible lightbox at 1280, 693 and 390 pixels; 60 tests passed, preview only
 - [x] Replace footer certificate section with compact authentic-logo hero badge; verified at 1280, 693 and 390 pixels, alignment, original certificate lightbox, close, Escape and focus return; 60 tests passed, preview only
