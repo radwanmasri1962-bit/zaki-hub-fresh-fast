@@ -4,9 +4,10 @@ import { Menu, X } from "lucide-react";
 import logo from "@/assets/zaki-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 const nav = [
- { to: "/menu", label: "Menu" }, { to: "/locations", label: "Locations" },
+ { to: "/menu", label: "Menu" }, { to: "/catering", label: "Catering" },
+ { to: "/locations", label: "Locations" },
  { to: "/find-our-trucks", label: "Find Our Food Trucks" },
- { to: "/catering", label: "Catering" }, { to: "/our-story", label: "Our Story" },
+ { to: "/our-story", label: "Our Story" },
 ] as const;
 export function Header() {
  const [open, setOpen] = useState(false);

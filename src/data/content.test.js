@@ -1,7 +1,22 @@
 import { describe, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { signatureItems, menu, featuredBowls } from "./menu";
 import { menuItemAnchor } from "../lib/menu-anchors";
 import { locations, buddDairyHours, worthingtonHours, contact, locationOrderingUrl, worthingtonOrderingUrl } from "./locations";
+import { cateringMenuPdf, cateringContacts } from "./catering";
+
+test("Catering menu PDF is served from the public folder at the requested path", () => {
+  expect(cateringMenuPdf).toBe("/catering/zaki-catering-menu.pdf");
+  expect(existsSync(join(import.meta.dir, "..", "..", "public", cateringMenuPdf))).toBe(true);
+});
+
+test("Catering contacts are the owner-supplied numbers with tap-to-call links", () => {
+  expect(cateringContacts.map(c => [c.name, c.phone, c.phoneHref])).toEqual([
+    ["Radwan", "614-270-6291", "tel:+16142706291"],
+    ["Ahmed", "614-377-1274", "tel:+16143771274"],
+  ]);
+});
 
 test("Worthington ordering uses the owner-confirmed public Toast URL", () => {
   expect(worthingtonOrderingUrl).toBe("https://order.toasttab.com/online/zakis-grill");

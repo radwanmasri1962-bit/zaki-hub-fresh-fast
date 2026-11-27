@@ -19,3 +19,4 @@
 - Mount floating ordering only in the Menu route; its dedicated component tracks modal visibility and footer clearance, and its browser-safe helper tests destination and visibility rules without changing shared navigation.
 - The full workbook-driven menu remains pending until the supplied workbook is available; publish only the six dishes explicitly confirmed in the brief rather than importing outdated website data.
 - Keep homepage recognition in the hero text flow above the headline, separate from navigation, in a dedicated component using the pixel-preserved seal and original certificate with the shared dialog, so spacing prevents overlaps and accessible enlargement preserves the artwork.
+- Keep the catering menu PDF in public/catering/ and its path plus catering contacts in src/data/catering.ts, so the catering page's view, download and tap-to-call links stay synchronized instead of duplicating details in markup.

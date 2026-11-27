@@ -1,4 +1,5 @@
 # Stage one update
+- [x] Add /catering page with the supplied menu PDF at public/catering/zaki-catering-menu.pdf, view/download buttons, inline desktop viewer, tap-to-call contacts and nav link after Menu; verified desktop/mobile and other pages unchanged; 69 tests passed, not published
 - [x] Apply second uploaded menu-only wording corrections, rename Tiger Prawns and Kofta Kebab bowls, remove Mahi Mahi Bowl; prices/photos preserved, nine cards and popups verified at 1280/390 pixels, 67 tests passed; preview only
 - [x] Apply uploaded text/data-only menu corrections except Chicken; verify desktop/mobile and original item popups without publishing
 - [ ] Add Chicken protein at +$12.00 in the existing format; blocked on approved Chicken photo (no portion supplied)
