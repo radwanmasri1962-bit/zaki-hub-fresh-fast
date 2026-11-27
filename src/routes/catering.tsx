@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Briefcase, Cake, GraduationCap, Heart, Mail, Phone } from "lucide-react";
-import heroImg from "@/assets/catering-conference-buffet.png.asset.json";
+import heroImg from "@/assets/catering-mediterranean-feast.png.asset.json";
 import { InquiryForm } from "@/components/site/InquiryForm";
 import { Button } from "@/components/ui/button";
 import { contact } from "@/data/locations";
@@ -121,11 +121,11 @@ function CateringPage() {
       {/* Mobile: text in dark band above full image */}
       <section className="bg-deep md:hidden">
         <div className="px-5 py-10"><HeroText /></div>
-        <img src={heroImg.url} alt="Zaki Catering buffet with grilled chicken, gyro meat, falafel, dips, salads, pita and desserts in a conference room." width={1920} height={640} className="block h-auto w-full" />
+        <img src={heroImg.url} alt="Zaki Mediterranean catering feast with buffet trays, boxed chicken and gyro meals, a gyro wrap, pita and dips." width={1920} height={640} className="block h-auto w-full" />
       </section>
       {/* Desktop: cinematic overlay */}
       <section className="relative hidden overflow-hidden bg-deep md:block">
-        <img src={heroImg.url} alt="Zaki Catering buffet with grilled chicken, gyro meat, falafel, dips, salads, pita and desserts in a conference room." width={1920} height={640} className="block aspect-[3/1] min-h-[400px] w-full object-cover object-right" />
+        <img src={heroImg.url} alt="Zaki Mediterranean catering feast with buffet trays, boxed chicken and gyro meals, a gyro wrap, pita and dips." width={1920} height={640} className="block aspect-[3/1] min-h-[400px] w-full object-cover object-right" />
         <div className="absolute inset-0 bg-gradient-to-r from-deep from-10% via-deep/70 via-35% to-transparent to-60%" />
         <div className="absolute inset-0 flex items-center">
           <div className="mx-auto w-full max-w-6xl px-6">
