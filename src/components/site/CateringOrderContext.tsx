@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import {
-  initialCateringOrder, normalizeOrder, setCartQuantity,
-  type CartProduct, type CateringCart, type CateringOrder, type CateringStyleId,
+  initialCateringOrder, normalizeOrder, removeCartLine, setCartQuantity,
+  type CartLine, type CartProduct, type CateringCart, type CateringOrder, type CateringStyleId,
 } from "@/lib/catering-order";
 
 type Ctx = {
@@ -10,7 +10,8 @@ type Ctx = {
   openPlanner: (style: CateringStyleId) => void;
   update: (patch: Partial<CateringOrder>) => void;
   cart: CateringCart;
-  setQuantity: (product: CartProduct, quantity: number) => void;
+  setQuantity: (product: CartProduct, quantity: number, extra?: Pick<CartLine, "proteins" | "dietaryNotes">) => void;
+  removeLine: (id: string) => void;
   activeSection: CateringStyleId | null;
   openSection: (style: CateringStyleId) => void;
   backToCategories: () => void;
@@ -34,7 +35,8 @@ export function CateringOrderProvider({ children }: { children: ReactNode }) {
     },
     update: (patch) => setOrder((prev) => normalizeOrder({ ...prev, ...patch })),
     cart,
-    setQuantity: (product, quantity) => setCart((prev) => setCartQuantity(prev, product, quantity)),
+    setQuantity: (product, quantity, extra) => setCart((prev) => setCartQuantity(prev, product, quantity, extra)),
+    removeLine: (id) => setCart((prev) => removeCartLine(prev, id)),
     activeSection,
     openSection: (style) => {
       setOrder((prev) => ({ ...prev, style }));

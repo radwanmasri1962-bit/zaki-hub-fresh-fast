@@ -4,6 +4,7 @@ import { cateringMinimumGuests, cateringStyles } from "@/data/catering";
 import { CateringOrderProvider, useCateringOrder } from "./CateringOrderContext";
 import { CateringPlanner } from "./CateringPlanner";
 import { BoxedMealsOrder } from "./BoxedMealsOrder";
+import { BuffetOrder } from "./BuffetOrder";
 
 export function CateringStyles() {
   return (
@@ -49,6 +50,7 @@ function CateringStylesInner() {
         </ul>
         <CateringPlanner />
         <BoxedMealsOrder />
+        <BuffetOrder />
       </div>
     </section>
   );

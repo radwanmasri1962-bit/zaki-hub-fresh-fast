@@ -10,7 +10,7 @@ const input = "w-full rounded-lg border border-input bg-white px-3 py-2.5 text-b
 export function NumberField({ id, label, value, onChange, min, icon }: { id: string; label: string; value: number; onChange: (n: number) => void; min: number; icon: React.ReactNode }) {
   const [draft, setDraft] = useState(String(value));
   useEffect(() => setDraft(String(value)), [value]);
-  const commit = () => onChange(Number(draft));
+  const commit = () => { const n = Math.max(min, Number(draft) || 0); setDraft(String(n)); onChange(n); };
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="flex items-center gap-2 text-sm font-semibold text-primary">{icon}{label}</label>
@@ -69,8 +69,8 @@ export function CateringPlanner() {
       </fieldset>
 
       <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-        <Button type="button" disabled={order.style !== "boxed-meals"} onClick={() => openSection(order.style)} data-catering-continue={order.style} className="h-auto min-h-11 px-6 py-3 disabled:opacity-100">{continueLabels[order.style]}</Button>
-        {order.style !== "boxed-meals" && <p className="text-sm text-muted-foreground">Ordering for this style opens soon.</p>}
+        <Button type="button" disabled={order.style === "build-your-own-trays"} onClick={() => openSection(order.style)} data-catering-continue={order.style} className="h-auto min-h-11 px-6 py-3 disabled:opacity-100">{continueLabels[order.style]}</Button>
+        {order.style === "build-your-own-trays" && <p className="text-sm text-muted-foreground">Ordering for this style opens soon.</p>}
       </div>
     </section>
   );

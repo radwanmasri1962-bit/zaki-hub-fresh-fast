@@ -4,7 +4,7 @@ import traysImage from "@/assets/mediterranean-catering-feast-spread.png.asset.j
 
 export const cateringMenuPdf = "/catering/zaki-catering-menu.pdf";
 export const cateringMenuPdfAvailable = false;
-export const cateringMinimumGuests = 5;
+export const cateringMinimumGuests = 10;
 
 export const cateringStyles = [
   {
@@ -53,4 +53,17 @@ export const boxedMeals = [
   boxed("boxed-gyro-the-hero", "Gyro the Hero Box", "Lamb and beef gyro wrapped in Greek pita with tzatziki, served with Stacy's pita chips.", "Halal", gyroHeroImg.url),
   boxed("boxed-zaki-chicken-wrap", "Zaki Chicken Wrap Box", "Marinated grilled chicken wrapped in Greek pita with house garlic sauce, served with Stacy's pita chips.", "Halal", chickenWrapImg.url),
   boxed("boxed-revenge-of-the-falafel", "Revenge of the Falafel Box", "House-made falafel wrapped in Greek pita with house garlic sauce, served with Stacy's pita chips.", "Vegetarian", falafelWrapImg.url),
+];
+
+const buffetIncludesBase = ["Buttered basmati rice", "Zaki salad", "Warm pita bread", "Garlic sauce", "Tzatziki", "Disposable plates, cutlery, napkins and serving utensils"];
+const buffetIncludesPlus = ["Buttered basmati rice", "Zaki salad", "Hummus", "One individual bag of Stacy's pita chips per guest", "Stuffed grape leaves", "Warm pita bread", "Garlic sauce", "Tzatziki", "Disposable plates, cutlery, napkins and serving utensils"];
+
+import buffetClassicImg from "@/assets/buffet-classic.png.asset.json";
+import buffetSignatureImg from "@/assets/buffet-signature.png.asset.json";
+import buffetFeastImg from "@/assets/buffet-feast.png.asset.json";
+
+export const buffetPackages = [
+  { id: "buffet-classic", section: "buffet-packages" as const, name: "Classic Zaki Package", unitPrice: 15.5, vegetarian: false, proteinCount: 1 as const, proteinNote: "Choose one protein", includes: buffetIncludesBase, image: buffetClassicImg.url },
+  { id: "buffet-signature", section: "buffet-packages" as const, name: "Signature Zaki Package", unitPrice: 18.5, vegetarian: false, proteinCount: 2 as const, proteinNote: "Choose two proteins", includes: buffetIncludesPlus, image: buffetSignatureImg.url },
+  { id: "buffet-feast", section: "buffet-packages" as const, name: "Zaki Feast Package", unitPrice: 19.5, vegetarian: false, proteinCount: 3 as const, proteinNote: "Includes all three proteins", includes: buffetIncludesPlus, image: buffetFeastImg.url },
 ];

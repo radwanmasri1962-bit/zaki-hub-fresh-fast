@@ -3,9 +3,9 @@ import { normalizeOrder, standardGuests, initialCateringOrder, continueLabels } 
 
 const base = initialCateringOrder("boxed-meals");
 
-test("Catering planner never allows fewer than 5 guests", () => {
-  expect(base.guests).toBe(5);
-  expect(normalizeOrder({ ...base, guests: 2 }).guests).toBe(5);
+test("Catering planner never allows fewer than 10 guests", () => {
+  expect(base.guests).toBe(10);
+  expect(normalizeOrder({ ...base, guests: 5 }).guests).toBe(10);
 });
 
 test("Vegetarian and vegan guests default to zero", () => {
@@ -24,8 +24,8 @@ test("Standard guests are the remainder after dietary guests", () => {
 });
 
 test("Lowering the guest count trims dietary counts to fit", () => {
-  const o = normalizeOrder({ ...base, guests: 6, vegetarian: 8, vegan: 2 });
-  expect(o).toMatchObject({ guests: 6, vegetarian: 6, vegan: 0 });
+  const o = normalizeOrder({ ...base, guests: 12, vegetarian: 14, vegan: 2 });
+  expect(o).toMatchObject({ guests: 12, vegetarian: 12, vegan: 0 });
 });
 
 test("Continue button matches the selected catering style", () => {
@@ -42,13 +42,13 @@ test("Boxed meals cost $15 each and subtotals multiply", () => {
   expect(lineSubtotal({ unitPrice: 15, quantity: 12 })).toBe(180);
 });
 
-test("Boxed meal minimum is 5 meals combined, not 5 of each", () => {
-  let cart = setCartQuantity({}, chicken, 3);
-  cart = setCartQuantity(cart, falafel, 2);
+test("Boxed meal minimum is 10 meals combined, not 10 of each", () => {
+  let cart = setCartQuantity({}, chicken, 6);
+  cart = setCartQuantity(cart, falafel, 4);
   const s = boxedMealsSummary(initialCateringOrder("boxed-meals"), cart);
-  expect(s.meals).toBe(5);
+  expect(s.meals).toBe(10);
   expect(s.belowMinimum).toBe(false);
-  expect(boxedMealsSummary(initialCateringOrder("boxed-meals"), setCartQuantity({}, chicken, 4)).belowMinimum).toBe(true);
+  expect(boxedMealsSummary(initialCateringOrder("boxed-meals"), setCartQuantity({}, chicken, 9)).belowMinimum).toBe(true);
 });
 
 test("Fewer meals than guests is flagged; more meals is allowed", () => {
@@ -70,4 +70,42 @@ test("Vegetarian meals counted; vegan requests need Zaki confirmation", () => {
 
 test("Setting a quantity to zero removes it from the cart", () => {
   expect(setCartQuantity(setCartQuantity({}, chicken, 3), chicken, 0)).toEqual({});
+});
+
+import { buffetProteinsValid, toggleProtein, buffetDietaryNotes, halfTrayPrice, removeCartLine, cartSubtotal } from "./catering-order";
+const classic = { proteinCount: 1 }, signature = { proteinCount: 2 }, feast = { proteinCount: 3 };
+
+test("Classic buffet needs exactly one protein", () => {
+  expect(buffetProteinsValid(classic, [])).toBe(false);
+  expect(buffetProteinsValid(classic, ["chicken"])).toBe(true);
+  expect(toggleProtein(classic, ["chicken"], "gyro")).toEqual(["gyro"]);
+});
+
+test("Signature buffet needs exactly two different proteins", () => {
+  expect(buffetProteinsValid(signature, ["chicken"])).toBe(false);
+  expect(buffetProteinsValid(signature, ["chicken", "chicken"])).toBe(false);
+  expect(buffetProteinsValid(signature, ["chicken", "gyro"])).toBe(true);
+  expect(toggleProtein(signature, ["chicken", "gyro"], "falafel")).toEqual(["chicken", "gyro"]);
+});
+
+test("Feast buffet always includes all three proteins", () => {
+  expect(toggleProtein(feast, [], "chicken")).toEqual(["chicken", "gyro", "falafel"]);
+  expect(buffetProteinsValid(feast, ["chicken", "gyro", "falafel"])).toBe(true);
+});
+
+test("Buffet subtotal is price per person times guests", () => {
+  const pkg = { id: "b", section: "buffet-packages", name: "Signature", unitPrice: 18.5, vegetarian: false };
+  const cart = setCartQuantity({}, pkg, 12, { proteins: ["chicken", "gyro"] });
+  expect(cartSubtotal(cart)).toBe(222);
+  expect(removeCartLine(cart, "b")).toEqual({});
+});
+
+test("Vegetarian guests without falafel get a recommendation; vegan always needs confirmation", () => {
+  expect(buffetDietaryNotes({ vegetarian: 2, vegan: 0 }, ["chicken"])).toHaveLength(1);
+  expect(buffetDietaryNotes({ vegetarian: 2, vegan: 0 }, ["falafel"])).toHaveLength(0);
+  expect(buffetDietaryNotes({ vegetarian: 0, vegan: 1 }, ["falafel"])[0]).toContain("confirm");
+});
+
+test("Half trays cost 60% of the full tray price", () => {
+  expect(halfTrayPrice(100)).toBe(60);
 });

@@ -10,7 +10,7 @@ const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigi
 function QuantityControl({ name, value, onChange }: { name: string; value: number; onChange: (n: number) => void }) {
   const [draft, setDraft] = useState(String(value));
   useEffect(() => setDraft(String(value)), [value]);
-  const commit = () => onChange(Number(draft));
+  const commit = () => { const n = Number(draft) || 0; setDraft(String(n)); onChange(n); };
   const btn = "grid h-10 w-10 shrink-0 place-items-center rounded-full border border-primary/30 bg-white text-primary transition-colors hover:bg-primary/5 disabled:opacity-40";
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">

@@ -1,4 +1,5 @@
 # Stage one update
+- [x] Catering: refined occasion icons, minimum 10 guests, Buffet Packages ordering with shared cart
 - [x] Catering: Individual Boxed Meals ordering (6 meals, shared cart, live summary); buffet/trays/fees/payment still pending
 - [x] Catering: new category photos (4:3) and inline event planner with shared order state; Continue buttons await ordering sections
 - [x] Add custom Catering occasion illustrations and three original-photo category cards; outdated PDF offer hidden, approved sections preserved, 61 content tests pass and 1280/693/390 layouts verified; buttons await future ordering, not published.

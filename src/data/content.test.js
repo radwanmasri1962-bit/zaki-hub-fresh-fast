@@ -22,8 +22,8 @@ test("Build your own catering trays start at $12 per tray", () => {
   expect(cateringStyles.find(style => style.id === "build-your-own-trays")).toMatchObject({ price: 12, startingAt: true, unit: "tray" });
 });
 
-test("Catering requires a minimum order of 5 guests", () => {
-  expect(cateringMinimumGuests).toBe(5);
+test("Catering requires a minimum order of 10 guests", () => {
+  expect(cateringMinimumGuests).toBe(10);
 });
 
 test("Catering menu PDF is served from the public folder at the requested path", () => {
@@ -242,4 +242,11 @@ test("Six boxed meals at $15 each; only veg platter and falafel box are vegetari
   expect(boxedMeals.every((m) => m.unitPrice === 15)).toBe(true);
   expect(boxedMeals.filter((m) => m.vegetarian).map((m) => m.name)).toEqual(["Zaki Veg Platter", "Revenge of the Falafel Box"]);
   expect(boxedMeals.some((m) => /vegan/i.test(m.label))).toBe(false);
+});
+
+import { buffetPackages } from "./catering";
+test("Buffet packages: Classic $15.50 (1 protein), Signature $18.50 (2), Feast $19.50 (3)", () => {
+  expect(buffetPackages.map((p) => [p.name, p.unitPrice, p.proteinCount])).toEqual([
+    ["Classic Zaki Package", 15.5, 1], ["Signature Zaki Package", 18.5, 2], ["Zaki Feast Package", 19.5, 3],
+  ]);
 });

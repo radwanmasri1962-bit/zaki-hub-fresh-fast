@@ -8,7 +8,7 @@ export type CateringOrder = {
   style: CateringStyleId;
 };
 
-export const CATERING_MIN_GUESTS = 5;
+export const CATERING_MIN_GUESTS = 10;
 export const CATERING_MAX_GUESTS = 2000;
 
 export const continueLabels: Record<CateringStyleId, string> = {
@@ -44,21 +44,27 @@ export function initialCateringOrder(style: CateringStyleId): CateringOrder {
 export type CartSection = "boxed-meals" | "buffet-packages" | "full-trays" | "half-trays" | "desserts" | "beverages" | "services";
 
 export type CartProduct = { id: string; section: CartSection; name: string; unitPrice: number; vegetarian: boolean };
-export type CartLine = CartProduct & { quantity: number };
+export type CartLine = CartProduct & { quantity: number; proteins?: string[]; dietaryNotes?: string[] };
 export type CateringCart = Record<string, CartLine>;
 
 export const CATERING_MAX_QUANTITY = 5000;
-export const BOXED_MEALS_MINIMUM = 5;
+export const BOXED_MEALS_MINIMUM = 10;
 
 export function clampQuantity(n: number) {
   return Math.min(CATERING_MAX_QUANTITY, Math.max(0, whole(n)));
 }
 
-export function setCartQuantity(cart: CateringCart, product: CartProduct, quantity: number): CateringCart {
+export function setCartQuantity(cart: CateringCart, product: CartProduct, quantity: number, extra?: Pick<CartLine, "proteins" | "dietaryNotes">): CateringCart {
   const q = clampQuantity(quantity);
   const next = { ...cart };
   if (q === 0) delete next[product.id];
-  else next[product.id] = { ...product, quantity: q };
+  else next[product.id] = { ...product, ...extra, quantity: q };
+  return next;
+}
+
+export function removeCartLine(cart: CateringCart, id: string): CateringCart {
+  const next = { ...cart };
+  delete next[id];
   return next;
 }
 
@@ -89,3 +95,40 @@ export function boxedMealsSummary(order: CateringOrder, cart: CateringCart) {
     notesNeedConfirmation: order.dietaryNotes.trim().length > 0,
   };
 }
+
+/* ---------- Buffet packages ---------- */
+
+export type Protein = "chicken" | "gyro" | "falafel";
+export const proteinLabels: Record<Protein, string> = {
+  chicken: "Marinated grilled chicken",
+  gyro: "Lamb and beef gyro",
+  falafel: "House-made falafel",
+};
+
+export type BuffetRule = { proteinCount: 1 | 2 | 3 };
+
+/** Classic = exactly 1, Signature = exactly 2 different, Feast = all 3 (fixed). */
+export function buffetProteinsValid(rule: BuffetRule, proteins: Protein[]) {
+  const unique = new Set(proteins);
+  return unique.size === proteins.length && proteins.length === rule.proteinCount;
+}
+
+/** Toggle a protein, never exceeding the package's protein count. */
+export function toggleProtein(rule: BuffetRule, proteins: Protein[], p: Protein): Protein[] {
+  if (rule.proteinCount === 3) return ["chicken", "gyro", "falafel"];
+  if (proteins.includes(p)) return proteins.filter((x) => x !== p);
+  if (rule.proteinCount === 1) return [p];
+  return proteins.length < rule.proteinCount ? [...proteins, p] : proteins;
+}
+
+export function buffetDietaryNotes(order: Pick<CateringOrder, "vegetarian" | "vegan">, proteins: Protein[]) {
+  const notes: string[] = [];
+  if (order.vegetarian > 0 && !proteins.includes("falafel"))
+    notes.push(`You have ${order.vegetarian} vegetarian ${order.vegetarian === 1 ? "guest" : "guests"} — consider including house-made falafel as a vegetarian option.`);
+  if (order.vegan > 0)
+    notes.push(`${order.vegan} vegan ${order.vegan === 1 ? "guest" : "guests"}: the Zaki catering team will confirm suitable options. Standard buffets are not vegan (butter in the rice, egg in the garlic sauce, dairy in the tzatziki).`);
+  return notes;
+}
+
+/* ---------- Trays (future block): full serves 10, half serves 5, half = 60% of full ---------- */
+export const halfTrayPrice = (fullTrayPrice: number) => Math.round(fullTrayPrice * 0.6 * 100) / 100;
