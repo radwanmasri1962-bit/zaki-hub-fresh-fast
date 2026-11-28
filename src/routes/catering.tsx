@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Briefcase, Cake, GraduationCap, Heart, Mail, Phone } from "lucide-react";
-import heroImg from "@/assets/catering-mediterranean-feast.png.asset.json";
+import { CateringHero } from "@/components/site/CateringHero";
 import { InquiryForm } from "@/components/site/InquiryForm";
 import { Button } from "@/components/ui/button";
 import { contact } from "@/data/locations";
@@ -39,20 +39,6 @@ const occasions = [
   { icon: GraduationCap, title: "Graduations & Milestones", copy: "Celebrate the big moments with a spread that makes food part of the occasion." },
   { icon: Heart, title: "Weddings & Community Gatherings", copy: "Share Zaki’s flavors at receptions, neighborhood celebrations and special events." },
 ];
-
-function HeroText() {
-  return (
-    <>
-      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Catering &amp; Events</span>
-      <h2 className="mt-3 text-4xl font-bold leading-[1.05] text-cream md:text-4xl lg:text-5xl">
-        Good Food.<br />Great Company.<br />Always Zaki.
-      </h2>
-      <p className="mt-4 text-cream/85 md:text-lg">
-        Bring fresh Mediterranean flavors to your next gathering—from office lunches and corporate events to birthdays, graduations and family celebrations.
-      </p>
-    </>
-  );
-}
 
 function CateringPage() {
   return (
@@ -118,21 +104,7 @@ function CateringPage() {
         </div>
       </section>
 
-      {/* Mobile: text in dark band above full image */}
-      <section className="bg-deep md:hidden">
-        <div className="px-5 py-10"><HeroText /></div>
-        <img src={heroImg.url} alt="Zaki Mediterranean catering feast with buffet trays, boxed chicken and gyro meals, a gyro wrap, pita and dips." width={1920} height={640} className="block h-auto w-full" />
-      </section>
-      {/* Desktop: cinematic overlay */}
-      <section className="relative hidden overflow-hidden bg-deep md:block">
-        <img src={heroImg.url} alt="Zaki Mediterranean catering feast with buffet trays, boxed chicken and gyro meals, a gyro wrap, pita and dips." width={1920} height={640} className="block aspect-[3/1] min-h-[400px] w-full object-cover object-right" />
-        <div className="absolute inset-0 bg-gradient-to-r from-deep from-10% via-deep/70 via-35% to-transparent to-60%" />
-        <div className="absolute inset-0 flex items-center">
-          <div className="mx-auto w-full max-w-6xl px-6">
-            <div className="max-w-sm lg:max-w-md"><HeroText /></div>
-          </div>
-        </div>
-      </section>
+      <CateringHero />
 
       <section id="inquiry" className="scroll-mt-24 bg-background section-pad">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 md:grid-cols-[2fr_3fr] md:px-6 lg:gap-14">

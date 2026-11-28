@@ -1,4 +1,5 @@
 # Stage one update
+- [x] Redesign only the Catering hero with the supplied untouched 3:1 image, green typography, exact copy and unconnected buttons; verified at 1280/1920/693/390 pixels and 57 content tests without publishing
 - [x] Keep the existing catering banner and quote form below the PDF section; replaced only the catering banner photo with the supplied Mediterranean feast image; verified desktop/mobile and 56 content tests, not published
 - [x] Add /catering page with the supplied menu PDF at public/catering/zaki-catering-menu.pdf, view/download buttons, inline desktop viewer, tap-to-call contacts and nav link after Menu; verified desktop/mobile and other pages unchanged; 69 tests passed, not published
 - [x] Apply second uploaded menu-only wording corrections, rename Tiger Prawns and Kofta Kebab bowls, remove Mahi Mahi Bowl; prices/photos preserved, nine cards and popups verified at 1280/390 pixels, 67 tests passed; preview only

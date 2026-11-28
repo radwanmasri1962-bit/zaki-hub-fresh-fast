@@ -4,7 +4,11 @@ import { join } from "node:path";
 import { signatureItems, menu, featuredBowls } from "./menu";
 import { menuItemAnchor } from "../lib/menu-anchors";
 import { locations, buddDairyHours, worthingtonHours, contact, locationOrderingUrl, worthingtonOrderingUrl } from "./locations";
-import { cateringMenuPdf, cateringContacts } from "./catering";
+import { cateringMenuPdf, cateringContacts, cateringMinimumGuests } from "./catering";
+
+test("Catering requires a minimum order of 10 guests", () => {
+  expect(cateringMinimumGuests).toBe(10);
+});
 
 test("Catering menu PDF is served from the public folder at the requested path", () => {
   expect(cateringMenuPdf).toBe("/catering/zaki-catering-menu.pdf");
