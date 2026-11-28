@@ -143,3 +143,14 @@ test("Drinks & Extras get their own subtotal and are excluded from food", () => 
   expect(s.combined).toBe(210);
   expect(foodSubtotal(c)).toBe(150);
 });
+
+import { plannerMissing } from "./catering-order";
+
+test("Food ordering waits for location, event details and service", () => {
+  const o = initialCateringOrder("boxed-meals");
+  expect(plannerMissing(o)).toContain("Delivery or pickup");
+  const pickup = { ...o, fulfillment: "pickup", pickupLocation: "budd-dairy", eventDate: "2026-12-10", eventTime: "12:00", eventType: "Office Lunch" };
+  expect(plannerMissing(pickup)).toEqual([]);
+  const delivery = { ...pickup, fulfillment: "delivery", address: { ...o.address, street: "1 Main St", city: "Columbus", zip: "4321" } };
+  expect(plannerMissing(delivery)).toEqual(["ZIP code", "Service type"]);
+});

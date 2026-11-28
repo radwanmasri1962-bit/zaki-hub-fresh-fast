@@ -26,3 +26,4 @@
 - Keep catering guest count, dietary counts and selected style in the single CateringOrderProvider state with rules in src/lib/catering-order.ts, so future ordering sections never duplicate guest fields.
 - Tray products in src/data/catering.ts store only the full-tray price and yield; half-tray price (60%) and yield (50%) are derived in src/lib/catering-order.ts and full/half are separate cart lines, so prices never drift.
 - Drinks & Extras use cart sections beverages/extras, render once after any open food section, and are excluded from food subtotals via foodSubtotal so they never count toward the food minimum.
+- Delivery pricing (dispatch address, zone fees, food minimums, service charges) lives only in src/lib/catering-delivery.ts; deliveryQuote returns no fee without a verified driving distance and address edits clear the stored distance, so fees are never invented.

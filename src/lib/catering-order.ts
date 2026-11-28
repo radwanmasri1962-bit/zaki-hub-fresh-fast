@@ -6,6 +6,15 @@ export type CateringOrder = {
   vegan: number;
   dietaryNotes: string;
   style: CateringStyleId;
+  fulfillment: "delivery" | "pickup" | null;
+  address: { street: string; unit: string; city: string; state: string; zip: string; instructions: string };
+  /** Set only by verified driving-route lookup; cleared whenever the address changes. */
+  distance: { miles: number; verifiedAddress: string } | null;
+  pickupLocation: string;
+  eventDate: string;
+  eventTime: string;
+  eventType: string;
+  service: "drop-off" | "buffet-setup" | "full-staffed" | null;
 };
 
 export const CATERING_MIN_GUESTS = 10;
@@ -36,7 +45,11 @@ export function standardGuests(order: CateringOrder) {
 }
 
 export function initialCateringOrder(style: CateringStyleId): CateringOrder {
-  return { guests: CATERING_MIN_GUESTS, vegetarian: 0, vegan: 0, dietaryNotes: "", style };
+  return {
+    guests: CATERING_MIN_GUESTS, vegetarian: 0, vegan: 0, dietaryNotes: "", style,
+    fulfillment: null, address: { street: "", unit: "", city: "", state: "OH", zip: "", instructions: "" }, distance: null,
+    pickupLocation: "", eventDate: "", eventTime: "", eventType: "", service: null,
+  };
 }
 
 /* ---------- Shared catering cart (boxed meals now; buffets, trays, desserts, drinks, services later) ---------- */
@@ -189,3 +202,22 @@ export function foodSubtotal(cart: CateringCart) {
 
 /** Complimentary disposables: one set per guest. */
 export const complimentaryDisposables = (guests: number) => ({ plates: guests, cutlery: guests, napkins: guests });
+
+/** Fields still missing before the customer may build the food order. */
+export function plannerMissing(o: CateringOrder): string[] {
+  const m: string[] = [];
+  if (!o.fulfillment) m.push("Delivery or pickup");
+  if (o.fulfillment === "delivery") {
+    const a = o.address;
+    if (!a.street.trim()) m.push("Street address");
+    if (!a.city.trim()) m.push("City");
+    if (!a.state.trim()) m.push("State");
+    if (!/^\d{5}(-\d{4})?$/.test(a.zip.trim())) m.push("ZIP code");
+    if (!o.service) m.push("Service type");
+  }
+  if (o.fulfillment === "pickup" && !o.pickupLocation) m.push("Pickup location");
+  if (!o.eventDate) m.push("Event date");
+  if (!o.eventTime) m.push("Event time");
+  if (!o.eventType) m.push("Event type");
+  return m;
+}

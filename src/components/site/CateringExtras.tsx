@@ -1,8 +1,9 @@
 import { ArrowLeft, ArrowRight, Check, CupSoda, Droplet, Flame, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cateringExtras } from "@/data/catering";
-import { CATERING_MIN_GUESTS, cartLines, complimentaryDisposables, lineSubtotal, orderSubtotals } from "@/lib/catering-order";
+import { CATERING_MIN_GUESTS, cartLines, complimentaryDisposables, foodSubtotal, lineSubtotal, orderSubtotals } from "@/lib/catering-order";
 import { useCateringOrder } from "./CateringOrderContext";
+import { DeliveryEstimate } from "./DeliveryEstimate";
 import { QuantityControl } from "./BoxedMealsOrder";
 
 const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -71,9 +72,10 @@ export function CateringExtras() {
           <dl className="mt-3 space-y-2 text-sm" aria-live="polite">
             {groups.length === 0 && <p className="text-muted-foreground">Nothing selected yet.</p>}
             {groups.map((g) => <div key={g.id} className="flex justify-between"><dt>{g.label}</dt><dd data-testid={`group-subtotal-${g.id}`} className="font-semibold">{money(g.subtotal)}</dd></div>)}
-            <div className="flex justify-between border-t border-border pt-3 text-base"><dt className="font-semibold">Combined subtotal</dt><dd data-testid="combined-subtotal" className="font-bold text-primary">{money(combined)}</dd></div>
+            <div className="flex justify-between border-t border-border pt-3 text-base"><dt className="font-semibold">Combined food & extras</dt><dd data-testid="combined-subtotal" className="font-bold text-primary">{money(combined)}</dd></div>
           </dl>
-          <p className="mt-2 text-xs text-muted-foreground">Delivery, service and tax are not included. Drinks and extras do not count toward the {CATERING_MIN_GUESTS}-guest minimum.</p>
+          <div className="mt-3 border-t border-border pt-3"><DeliveryEstimate compact order={order} foodSubtotal={foodSubtotal(cart)} /></div>
+          <p className="mt-2 text-xs text-muted-foreground">Tax is not included. Drinks and extras do not count toward the {CATERING_MIN_GUESTS}-guest minimum.</p>
           <Button type="button" disabled className="mt-4 h-auto min-h-11 w-full whitespace-normal py-3 disabled:opacity-100">
             Continue to Delivery & Service Options<ArrowRight className="h-4 w-4" aria-hidden />
           </Button>

@@ -1,4 +1,7 @@
 # Stage one update
+- [x] Catering planner: delivery/pickup, address, event date/time/type, service options (Subject to Confirmation), editable delivery matrix + zone minimums; food ordering gated on planner
+- [ ] Catering: verified address lookup + driving distance (Google Maps) — waiting on owner choice of lookup protection
+- [ ] Catering: hero "Build Your Catering Order" button still disabled; final inquiry form will inherit planner details in a later block
 - [x] Catering: shared Drinks & Extras (soda, water, warming kit), included disposables, per-category and combined subtotals; Delivery & Service button prepared (disabled)
 - [x] Catering: Build Your Own Trays ordering (11 products, full/half trays, filters, shared cart); Tzatziki/Spicy Feta held pending price approval
 - [x] Catering trays: all 11 photos, approved Tzatziki/Spicy Feta prices, one aligned grid, mobile expandable summary
