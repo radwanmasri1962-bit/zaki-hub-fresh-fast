@@ -1,6 +1,6 @@
 # Stage one update
 - [x] Catering: Build Your Own Trays ordering (11 products, full/half trays, filters, shared cart); Tzatziki/Spicy Feta held pending price approval
-- [ ] Catering trays: Walnut Baklava and Grilled Chicken Tray photos pending from the user
+- [x] Catering trays: all 11 photos, approved Tzatziki/Spicy Feta prices, one aligned grid, mobile expandable summary
 - [x] Catering: refined occasion icons, minimum 10 guests, Buffet Packages ordering with shared cart
 - [x] Catering: Individual Boxed Meals ordering (6 meals, shared cart, live summary); buffet/trays/fees/payment still pending
 - [x] Catering: new category photos (4:3) and inline event planner with shared order state; Continue buttons await ordering sections

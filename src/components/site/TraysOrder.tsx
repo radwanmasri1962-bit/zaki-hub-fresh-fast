@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, Camera, Pencil, Trash2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, ChevronUp, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { trayCategories, trayProducts, type TrayCategory, type TrayProduct } from "@/data/catering";
+import { trayProducts, type TrayCategory, type TrayProduct } from "@/data/catering";
 import {
   CATERING_MIN_GUESTS, cartLines, cartSubtotal, lineSubtotal, recommendTrays, trayCartProduct, trayLineId, trayPrice, trayServings, trayYield,
   type TraySize,
@@ -37,43 +37,34 @@ function TrayCard({ p }: { p: TrayProduct }) {
   };
   const size = (s: TraySize) => (
     <div className="grid grid-cols-[minmax(0,1fr)_8.5rem] items-center gap-3">
-      <div className="min-w-0 text-sm">
-        <p className="font-semibold text-primary">{s === "full" ? "Full" : "Half"} tray · {money(trayPrice(p, s))}</p>
+      <div className="min-w-0 text-sm leading-5">
+        <p className="font-semibold text-primary">{s === "full" ? "Full" : "Half"} Tray — {money(trayPrice(p, s))}</p>
         <p className="text-muted-foreground">{trayYield(p, s)} {p.unit}</p>
       </div>
-      <QuantityControl name={`${p.name} ${s} tray`} value={qty[s]} onChange={(n) => !p.pricingPending && setQty((q) => ({ ...q, [s]: Math.max(0, n) }))} />
+      <QuantityControl name={`${p.name} ${s} tray`} value={qty[s]} onChange={(n) => setQty((q) => ({ ...q, [s]: Math.max(0, n) }))} />
     </div>
   );
+  // Subgrid rows keep photo, name, labels, description, both size rows, recommendation, subtotal and button aligned across cards.
   return (
-    <li id={`tray-card-${p.id}`} data-tray-product={p.id} className="flex min-w-0 scroll-mt-28 flex-col overflow-hidden rounded-lg border border-border bg-white">
-      {p.image ? (
-        <img src={p.image} alt={p.name} width={1536} height={1024} loading="lazy" className="aspect-[3/2] w-full bg-white object-cover" />
-      ) : (
-        <div className="grid aspect-[3/2] w-full place-items-center bg-cream text-sm text-muted-foreground"><span className="flex items-center gap-2"><Camera className="h-4 w-4" aria-hidden />Photo coming soon</span></div>
-      )}
-      <div className="flex flex-1 flex-col p-4">
-        <h4 className="text-lg leading-6 text-primary">{p.name}</h4>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {p.labels.map((l) => (
-            <span key={l} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${l === "Vegetarian" ? "bg-accent/10 text-accent" : l === "Halal" ? "bg-gold/15 text-foreground" : "bg-muted text-muted-foreground"}`}>{l}</span>
-          ))}
-        </div>
-        <p className="mt-2 mb-4 text-sm leading-relaxed text-muted-foreground">{p.description}</p>
-        <div className="mt-auto space-y-3">
-          {p.pricingPending && <p className="rounded-md bg-cream px-3 py-2 text-xs font-medium text-foreground">Proposed pricing — available to order once confirmed.</p>}
-          <fieldset disabled={p.pricingPending} className="space-y-3 disabled:opacity-60">
-            <legend className="sr-only">{p.name} tray sizes</legend>
-            {size("full")}
-            {size("half")}
-          </fieldset>
-          {rec && !p.pricingPending && (
-            <p className="text-xs text-muted-foreground">For {order.guests} servings: {rec.full} full{rec.half ? ` + ${rec.half} half` : ""} {rec.full + rec.half === 1 ? "tray" : "trays"}</p>
-          )}
-          <p className="text-right text-sm text-muted-foreground">Subtotal <span data-testid={`tray-subtotal-${p.id}`} className="font-semibold text-primary">{money(subtotal)}</span></p>
-          <Button type="button" disabled={p.pricingPending || (!dirty && !added) || (!dirty && added)} onClick={add} className="h-auto min-h-11 w-full whitespace-normal py-2.5">
-            {p.pricingPending ? "Pricing Pending" : added ? "Added to Catering Order" : inCart("full") + inCart("half") > 0 ? "Update Catering Order" : "Add to Catering Order"}
-          </Button>
-        </div>
+    <li id={`tray-card-${p.id}`} data-tray-product={p.id} className="row-span-9 grid min-w-0 scroll-mt-28 grid-rows-subgrid gap-0 overflow-hidden rounded-lg border border-border bg-white">
+      <img src={p.image ?? ""} alt={p.name} width={1536} height={1024} loading="lazy" className="aspect-[4/3] w-full bg-white object-contain p-2" />
+      <h4 className="flex min-h-12 items-start px-4 pt-3 text-lg leading-6 text-primary">{p.name}</h4>
+      <div className="flex flex-wrap content-start gap-1.5 px-4 pt-2">
+        {p.labels.map((l) => (
+          <span key={l} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${l === "Vegetarian" ? "bg-accent/10 text-accent" : l === "Halal" ? "bg-gold/15 text-foreground" : "bg-muted text-muted-foreground"}`}>{l}</span>
+        ))}
+      </div>
+      <p className="min-h-[5rem] px-4 pt-2 text-sm leading-relaxed text-muted-foreground">{p.description}</p>
+      <div className="border-t border-border/60 px-4 pt-3">{size("full")}</div>
+      <div className="px-4 pt-2.5">{size("half")}</div>
+      <p className="min-h-5 px-4 pt-2.5 text-xs text-muted-foreground">
+        {rec ? `For ${order.guests} servings: ${rec.full} full${rec.half ? ` + ${rec.half} half` : ""} ${rec.full + rec.half === 1 ? "tray" : "trays"}` : "\u00a0"}
+      </p>
+      <p className="px-4 pt-2 text-right text-sm text-muted-foreground">Subtotal <span data-testid={`tray-subtotal-${p.id}`} className="font-semibold text-primary">{money(subtotal)}</span></p>
+      <div className="px-4 pt-3 pb-4">
+        <Button type="button" disabled={!dirty} onClick={add} className="h-auto min-h-11 w-full whitespace-normal py-2.5">
+          {added ? "Added to Catering Order" : inCart("full") + inCart("half") > 0 ? "Update Catering Order" : "Add to Catering Order"}
+        </Button>
       </div>
     </li>
   );
@@ -82,6 +73,7 @@ function TrayCard({ p }: { p: TrayProduct }) {
 export function TraysOrder() {
   const { order, cart, removeLine, activeSection, backToCategories } = useCateringOrder();
   const [filter, setFilter] = useState<Filter>("all");
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const open = activeSection === "build-your-own-trays";
   useEffect(() => {
@@ -93,7 +85,6 @@ export function TraysOrder() {
 
   const trayLines = [...cartLines(cart, "full-trays"), ...cartLines(cart, "half-trays")];
   const shown = trayProducts.filter((p) => filter === "all" || (filter === "vegetarian" ? p.vegetarian : p.category === filter));
-  const groups = trayCategories.map((c) => ({ ...c, items: shown.filter((p) => p.category === c.id) })).filter((g) => g.items.length);
   const proteinShort = trayProducts.filter((p) => p.category === "proteins").reduce((sum, p) => {
     const f = cart[trayLineId(p.id, "full")]?.quantity ?? 0, h = cart[trayLineId(p.id, "half")]?.quantity ?? 0;
     return sum + (p.unit === "servings" ? trayServings(f, h, p.fullYield) : 0);
@@ -121,21 +112,20 @@ export function TraysOrder() {
         ))}
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="space-y-8">
-          {groups.map((g) => (
-            <div key={g.id}>
-              <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">{g.label}</h4>
-              <ul className="mt-3 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {g.items.map((p) => <TrayCard key={p.id} p={p} />)}
-              </ul>
-            </div>
-          ))}
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="min-w-0">
+          <ul data-testid="tray-grid" className="grid gap-x-5 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
+            {shown.map((p) => <TrayCard key={p.id} p={p} />)}
+          </ul>
           <p className="text-sm text-muted-foreground">Special dietary requirements and food allergies must be confirmed by the Zaki catering team.</p>
         </div>
 
-        <aside aria-labelledby="trays-summary-heading" className="h-fit rounded-xl border border-border bg-cream p-5 lg:sticky lg:top-24">
-          <h4 id="trays-summary-heading" className="text-lg text-primary">Your Order</h4>
+        <aside aria-labelledby="trays-summary-heading" className="z-20 h-fit rounded-xl border border-border bg-cream p-4 shadow-card max-lg:sticky max-lg:bottom-3 max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:sticky lg:top-24 lg:p-5 lg:shadow-none">
+          <button type="button" aria-expanded={summaryOpen} aria-controls="trays-summary-body" onClick={() => setSummaryOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 text-left lg:pointer-events-none">
+            <h4 id="trays-summary-heading" className="text-lg text-primary">Your Order</h4>
+            <span className="flex items-center gap-2 text-sm font-bold text-primary lg:hidden">{money(cartSubtotal(cart))}<ChevronUp className={`h-4 w-4 transition-transform ${summaryOpen ? "" : "rotate-180"}`} aria-hidden /></span>
+          </button>
+          <div id="trays-summary-body" className={`${summaryOpen ? "block" : "hidden"} max-h-[60vh] overflow-y-auto lg:block lg:max-h-none lg:overflow-visible`}>
           <p className="mt-1 text-sm text-muted-foreground">{order.guests} guests · {order.vegetarian} vegetarian · {order.vegan} vegan</p>
           {trayLines.length === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">No trays added yet.</p>
@@ -167,6 +157,7 @@ export function TraysOrder() {
           <Button type="button" variant="outline" onClick={backToCategories} className="mt-4 h-auto min-h-11 w-full whitespace-normal py-3">
             <ArrowLeft className="h-4 w-4" aria-hidden />Continue Building Your Order
           </Button>
+          </div>
         </aside>
       </div>
     </section>

@@ -77,6 +77,8 @@ import trayGrapeLeavesImg from "@/assets/tray-glossy-dolmades-catering-tray.webp
 import trayFalafelImg from "@/assets/tray-golden-falafel-tray-with-herb-topped-sauces.webp.asset.json";
 import trayRiceImg from "@/assets/tray-golden-rice-in-foil-catering-tray.webp.asset.json";
 import trayGyroImg from "@/assets/tray-gyro-meat-tray-with-tzatziki-cups.webp.asset.json";
+import trayBaklavaImg from "@/assets/tray-golden-baklava-tray-with-pistachios.png.asset.json";
+import trayChickenImg from "@/assets/tray-grilled-chicken-catering-pan-with-ranch-cups.png.asset.json";
 import trayPitaImg from "@/assets/tray-pita-tray-with-sauces-and-tongs.webp.asset.json";
 
 export type TrayCategory = "proteins" | "dips" | "salads-sides" | "desserts";
@@ -100,15 +102,15 @@ const tray = (p: Omit<TrayProduct, "vegan" | "glutenFree" | "pricingPending"> & 
   ({ vegan: null, glutenFree: null, pricingPending: false, ...p });
 
 export const trayProducts: TrayProduct[] = [
-  tray({ id: "tray-grilled-chicken", category: "proteins", name: "Grilled Chicken Tray", description: "Marinated grilled chicken served with house garlic sauce.", fullPrice: 85, fullYield: 10, unit: "servings", labels: ["Halal"], vegetarian: false, vegan: false, image: null }),
+  tray({ id: "tray-grilled-chicken", category: "proteins", name: "Grilled Chicken Tray", description: "Marinated grilled chicken served with house garlic sauce.", fullPrice: 85, fullYield: 10, unit: "servings", labels: ["Halal"], vegetarian: false, vegan: false, image: trayChickenImg.url }),
   tray({ id: "tray-lamb-gyro", category: "proteins", name: "Lamb Gyro Tray", description: "Thinly sliced lamb and beef gyro served with tzatziki.", fullPrice: 85, fullYield: 10, unit: "servings", labels: ["Halal"], vegetarian: false, vegan: false, image: trayGyroImg.url }),
   tray({ id: "tray-falafel", category: "proteins", name: "Falafel Tray", description: "House-made falafel served with garlic sauce.", fullPrice: 65, fullYield: 40, unit: "pieces", labels: ["Vegetarian"], vegetarian: true, vegan: false, image: trayFalafelImg.url }),
   tray({ id: "tray-hummus-pita-chips", category: "dips", name: "Hummus & Pita Chips", description: "Creamy hummus served with individual bags of Stacy's pita chips.", fullPrice: 35, fullYield: 10, unit: "servings", labels: ["Vegetarian"], vegetarian: true, image: trayHummusImg.url }),
+  tray({ id: "tray-tzatziki", category: "dips", name: "Tzatziki Tray", description: "Creamy yogurt and cucumber dip with herbs.", fullPrice: 45, fullYield: 10, unit: "servings", labels: ["Vegetarian", "Contains dairy"], vegetarian: true, vegan: false, image: trayTzatzikiImg.url }),
+  tray({ id: "tray-spicy-feta", category: "dips", name: "Spicy Feta Tray", description: "Creamy roasted pepper and feta cheese dip.", fullPrice: 55, fullYield: 10, unit: "servings", labels: ["Vegetarian", "Contains dairy"], vegetarian: true, vegan: false, image: trayFetaImg.url }),
   tray({ id: "tray-grape-leaves", category: "dips", name: "Stuffed Grape Leaves", description: "Mediterranean stuffed grape leaves.", fullPrice: 35, fullYield: 40, unit: "pieces", labels: ["Vegetarian"], vegetarian: true, image: trayGrapeLeavesImg.url }),
-  tray({ id: "tray-tzatziki", category: "dips", name: "Tzatziki Tray", description: "Creamy yogurt and cucumber dip with herbs.", fullPrice: 35, fullYield: 10, unit: "servings", labels: ["Vegetarian", "Contains dairy"], vegetarian: true, vegan: false, pricingPending: true, image: trayTzatzikiImg.url }),
-  tray({ id: "tray-spicy-feta", category: "dips", name: "Spicy Feta Tray", description: "Creamy roasted pepper and feta cheese dip.", fullPrice: 45, fullYield: 10, unit: "servings", labels: ["Vegetarian", "Contains dairy"], vegetarian: true, vegan: false, pricingPending: true, image: trayFetaImg.url }),
   tray({ id: "tray-zaki-salad", category: "salads-sides", name: "Zaki Salad", description: "Fresh diced tomatoes, cucumber and onion tossed in house dressing.", fullPrice: 30, fullYield: 10, unit: "servings", labels: ["Vegetarian"], vegetarian: true, image: traySaladImg.url }),
   tray({ id: "tray-basmati-rice", category: "salads-sides", name: "Buttered Basmati Rice", description: "Buttered basmati rice.", fullPrice: 30, fullYield: 10, unit: "servings", labels: ["Vegetarian", "Contains dairy"], vegetarian: true, vegan: false, image: trayRiceImg.url }),
   tray({ id: "tray-pita-sauces", category: "salads-sides", name: "Pita & Sauces", description: "Warm pita triangles, garlic sauce and tzatziki.", fullPrice: 20, fullYield: 10, unit: "servings", labels: ["Vegetarian"], vegetarian: true, vegan: false, image: trayPitaImg.url }),
-  tray({ id: "tray-walnut-baklava", category: "desserts", name: "Walnut Baklava", description: "Traditional layered phyllo pastry with walnuts.", fullPrice: 45, fullYield: 20, unit: "pieces", labels: ["Vegetarian", "Contains walnuts"], vegetarian: true, image: null }),
+  tray({ id: "tray-walnut-baklava", category: "desserts", name: "Walnut Baklava", description: "Traditional layered phyllo pastry with walnuts.", fullPrice: 45, fullYield: 20, unit: "pieces", labels: ["Vegetarian", "Contains walnuts"], vegetarian: true, image: trayBaklavaImg.url }),
 ];
