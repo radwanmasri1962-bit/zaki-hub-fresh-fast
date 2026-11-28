@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { cateringMinimumGuests, cateringStyles } from "@/data/catering";
 import { CateringOrderProvider, useCateringOrder } from "./CateringOrderContext";
 import { CateringPlanner } from "./CateringPlanner";
+import { BoxedMealsOrder } from "./BoxedMealsOrder";
 
 export function CateringStyles() {
   return (
@@ -19,7 +20,7 @@ function CateringStylesInner() {
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
           <p className="text-xs font-semibold uppercase text-gold">Your Event. Your Menu.</p>
-          <h2 id="catering-menu-heading" className="mt-3 text-3xl font-bold text-primary md:text-4xl">Choose Your Catering Style</h2>
+          <h2 id="catering-menu-heading" className="scroll-mt-24 mt-3 text-3xl font-bold text-primary md:text-4xl">Choose Your Catering Style</h2>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground md:text-lg">
             Three ways to enjoy Zaki. Catering for gatherings of {cateringMinimumGuests} or more.
           </p>
@@ -47,6 +48,7 @@ function CateringStylesInner() {
           <li className="flex items-center gap-2"><Utensils className="h-4 w-4" aria-hidden />Disposables Included</li>
         </ul>
         <CateringPlanner />
+        <BoxedMealsOrder />
       </div>
     </section>
   );

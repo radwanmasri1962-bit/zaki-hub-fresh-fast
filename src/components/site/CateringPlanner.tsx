@@ -7,7 +7,7 @@ import { useCateringOrder } from "./CateringOrderContext";
 
 const input = "w-full rounded-lg border border-input bg-white px-3 py-2.5 text-base outline-hidden focus:border-primary focus:ring-2 focus:ring-ring/30";
 
-function NumberField({ id, label, value, onChange, min, icon }: { id: string; label: string; value: number; onChange: (n: number) => void; min: number; icon: React.ReactNode }) {
+export function NumberField({ id, label, value, onChange, min, icon }: { id: string; label: string; value: number; onChange: (n: number) => void; min: number; icon: React.ReactNode }) {
   const [draft, setDraft] = useState(String(value));
   useEffect(() => setDraft(String(value)), [value]);
   const commit = () => onChange(Number(draft));
@@ -28,7 +28,7 @@ function NumberField({ id, label, value, onChange, min, icon }: { id: string; la
 }
 
 export function CateringPlanner() {
-  const { order, plannerOpen, update } = useCateringOrder();
+  const { order, plannerOpen, update, openSection } = useCateringOrder();
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!plannerOpen) return;
@@ -69,8 +69,8 @@ export function CateringPlanner() {
       </fieldset>
 
       <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-        <Button type="button" disabled data-catering-continue={order.style} className="h-auto min-h-11 px-6 py-3 disabled:opacity-100">{continueLabels[order.style]}</Button>
-        <p className="text-sm text-muted-foreground">Ordering for this style opens soon.</p>
+        <Button type="button" disabled={order.style !== "boxed-meals"} onClick={() => openSection(order.style)} data-catering-continue={order.style} className="h-auto min-h-11 px-6 py-3 disabled:opacity-100">{continueLabels[order.style]}</Button>
+        {order.style !== "boxed-meals" && <p className="text-sm text-muted-foreground">Ordering for this style opens soon.</p>}
       </div>
     </section>
   );

@@ -31,3 +31,26 @@ export const cateringContacts = [
   { name: "Radwan", phone: "614-270-6291", phoneHref: "tel:+16142706291" },
   { name: "Ahmed", phone: "614-377-1274", phoneHref: "tel:+16143771274" },
 ] as const;
+
+import chickenBowlImg from "@/assets/boxed-chicken-bowl.png.asset.json";
+import gyroBowlImg from "@/assets/boxed-gyro-bowl.png.asset.json";
+import vegPlatterImg from "@/assets/boxed-veg-platter.png.asset.json";
+import gyroHeroImg from "@/assets/boxed-gyro-hero.png.asset.json";
+import chickenWrapImg from "@/assets/boxed-chicken-wrap.png.asset.json";
+import falafelWrapImg from "@/assets/boxed-falafel-wrap.png.asset.json";
+
+export const boxedMealPrice = 15;
+
+const boxed = (id: string, name: string, description: string, label: "Halal" | "Vegetarian", image: string) => ({
+  id, section: "boxed-meals" as const, name, description, label, image,
+  unitPrice: boxedMealPrice, vegetarian: label === "Vegetarian",
+});
+
+export const boxedMeals = [
+  boxed("boxed-zaki-chicken-bowl", "Zaki Chicken Bowl", "Marinated grilled chicken, buttered basmati rice, fresh Zaki salad and house garlic sauce.", "Halal", chickenBowlImg.url),
+  boxed("boxed-lamb-gyro-bowl", "Lamb Gyro Bowl", "Thinly sliced lamb and beef gyro, buttered basmati rice, fresh Zaki salad and tzatziki.", "Halal", gyroBowlImg.url),
+  boxed("boxed-zaki-veg-platter", "Zaki Veg Platter", "House-made falafel, creamy hummus, fresh Zaki salad and warm pita triangles.", "Vegetarian", vegPlatterImg.url),
+  boxed("boxed-gyro-the-hero", "Gyro the Hero Box", "Lamb and beef gyro wrapped in Greek pita with tzatziki, served with Stacy's pita chips.", "Halal", gyroHeroImg.url),
+  boxed("boxed-zaki-chicken-wrap", "Zaki Chicken Wrap Box", "Marinated grilled chicken wrapped in Greek pita with house garlic sauce, served with Stacy's pita chips.", "Halal", chickenWrapImg.url),
+  boxed("boxed-revenge-of-the-falafel", "Revenge of the Falafel Box", "House-made falafel wrapped in Greek pita with house garlic sauce, served with Stacy's pita chips.", "Vegetarian", falafelWrapImg.url),
+];

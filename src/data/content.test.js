@@ -235,3 +235,11 @@ for (const name of ["Chicken Shawarma", "Gyro the Hero", "Chicken Gyro", "Reveng
     expect(menu.find(c => c.id === "pita-wraps")?.items.find(i => i.name === name)?.variants?.[0]?.price).toBe("$13.00");
   });
 }
+
+import { boxedMeals } from "./catering";
+test("Six boxed meals at $15 each; only veg platter and falafel box are vegetarian, none vegan", () => {
+  expect(boxedMeals).toHaveLength(6);
+  expect(boxedMeals.every((m) => m.unitPrice === 15)).toBe(true);
+  expect(boxedMeals.filter((m) => m.vegetarian).map((m) => m.name)).toEqual(["Zaki Veg Platter", "Revenge of the Falafel Box"]);
+  expect(boxedMeals.some((m) => /vegan/i.test(m.label))).toBe(false);
+});
