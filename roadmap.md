@@ -1,7 +1,8 @@
 # Stage one update
 - [x] Catering planner: delivery/pickup, address, event date/time/type, service options (Subject to Confirmation), editable delivery matrix + zone minimums; food ordering gated on planner
 - [x] Catering: Verify Address button (Google Maps geocode + driving route from Budd Dairy), fee recalculates on guest changes
-- [ ] Catering: hero "Build Your Catering Order" button still disabled; final inquiry form will inherit planner details in a later block
+- [x] Catering: staged ordering journey (Event → Food → Extras → Service → Special Requests → Review), shared live summary, beverage dropdown, /catering/inquiry page, hero button active
+- [ ] Catering: route order submissions and inquiries to the private catering inbox with customer confirmation (next block)
 - [x] Catering: shared Drinks & Extras (soda, water, warming kit), included disposables, per-category and combined subtotals; Delivery & Service button prepared (disabled)
 - [x] Catering: Build Your Own Trays ordering (11 products, full/half trays, filters, shared cart); Tzatziki/Spicy Feta held pending price approval
 - [x] Catering trays: all 11 photos, approved Tzatziki/Spicy Feta prices, one aligned grid, mobile expandable summary

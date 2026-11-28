@@ -2,11 +2,7 @@ import { Leaf, Users, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cateringMinimumGuests, cateringStyles } from "@/data/catering";
 import { CateringOrderProvider, useCateringOrder } from "./CateringOrderContext";
-import { CateringPlanner } from "./CateringPlanner";
-import { BoxedMealsOrder } from "./BoxedMealsOrder";
-import { BuffetOrder } from "./BuffetOrder";
-import { TraysOrder } from "./TraysOrder";
-import { CateringExtras } from "./CateringExtras";
+import { CateringJourney } from "./CateringJourney";
 
 export function CateringStyles() {
   return (
@@ -17,9 +13,9 @@ export function CateringStyles() {
 }
 
 function CateringStylesInner() {
-  const { openPlanner, order, plannerOpen } = useCateringOrder();
+  const { openSection, activeSection, stage } = useCateringOrder();
   return (
-    <section aria-labelledby="catering-menu-heading" className="bg-background px-4 py-10 md:px-6 md:py-14">
+    <section aria-labelledby="catering-menu-heading" className="bg-background px-4 py-8 md:px-6 md:py-12">
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
           <p className="text-xs font-semibold uppercase text-gold">Your Event. Your Menu.</p>
@@ -28,7 +24,7 @@ function CateringStylesInner() {
             Three ways to enjoy Zaki. Catering for gatherings of {cateringMinimumGuests} or more.
           </p>
         </div>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-6 grid gap-5 md:grid-cols-3">
           {cateringStyles.map((category) => (
             <article key={category.id} data-catering-style={category.id} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-food-surface">
               <img src={category.image} alt={category.alt} width={1448} height={1086} loading="lazy" className="aspect-[4/3] w-full object-contain" />
@@ -38,7 +34,7 @@ function CateringStylesInner() {
                   {category.startingAt ? "From " : ""}${Number.isInteger(category.price) ? category.price : category.price.toFixed(2)} <span className="text-sm font-normal">per {category.unit}</span>
                 </p>
                 <p className="mt-3 mb-6 text-sm leading-relaxed text-muted-foreground">{category.description}</p>
-                <Button type="button" data-catering-category={category.id} aria-controls="catering-planner" aria-pressed={plannerOpen && order.style === category.id} onClick={() => openPlanner(category.id)} className="mt-auto h-auto min-h-11 w-full whitespace-normal py-3">
+                <Button type="button" data-catering-category={category.id} aria-controls="catering-order" aria-pressed={stage === "food" && activeSection === category.id} onClick={() => openSection(category.id)} className="mt-auto h-auto min-h-11 w-full whitespace-normal py-3">
                   {category.button}
                 </Button>
               </div>
@@ -50,11 +46,7 @@ function CateringStylesInner() {
           <li className="flex items-center gap-2"><Leaf className="h-4 w-4" aria-hidden />Dietary Options</li>
           <li className="flex items-center gap-2"><Utensils className="h-4 w-4" aria-hidden />Disposables Included</li>
         </ul>
-        <CateringPlanner />
-        <BoxedMealsOrder />
-        <BuffetOrder />
-        <TraysOrder />
-        <CateringExtras />
+        <CateringJourney />
       </div>
     </section>
   );

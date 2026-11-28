@@ -15,6 +15,8 @@ export type CateringOrder = {
   eventTime: string;
   eventType: string;
   service: "drop-off" | "buffet-setup" | "full-staffed" | null;
+  specialRequests: string;
+  customer: { name: string; company: string; email: string; phone: string };
 };
 
 export const CATERING_MIN_GUESTS = 10;
@@ -49,6 +51,7 @@ export function initialCateringOrder(style: CateringStyleId): CateringOrder {
     guests: CATERING_MIN_GUESTS, vegetarian: 0, vegan: 0, dietaryNotes: "", style,
     fulfillment: null, address: { street: "", unit: "", city: "", state: "OH", zip: "", instructions: "" }, distance: null,
     pickupLocation: "", eventDate: "", eventTime: "", eventType: "", service: null,
+    specialRequests: "", customer: { name: "", company: "", email: "", phone: "" },
   };
 }
 
@@ -203,9 +206,11 @@ export function foodSubtotal(cart: CateringCart) {
 /** Complimentary disposables: one set per guest. */
 export const complimentaryDisposables = (guests: number) => ({ plates: guests, cutlery: guests, napkins: guests });
 
-/** Fields still missing before the customer may build the food order. */
+/** Event Details stage: fields still missing (dietary, event type and service are collected in later stages). */
 export function plannerMissing(o: CateringOrder): string[] {
   const m: string[] = [];
+  if (!o.eventDate) m.push("Event date");
+  if (!o.eventTime) m.push("Event time");
   if (!o.fulfillment) m.push("Delivery or pickup");
   if (o.fulfillment === "delivery") {
     const a = o.address;
@@ -213,11 +218,15 @@ export function plannerMissing(o: CateringOrder): string[] {
     if (!a.city.trim()) m.push("City");
     if (!a.state.trim()) m.push("State");
     if (!/^\d{5}(-\d{4})?$/.test(a.zip.trim())) m.push("ZIP code");
-    if (!o.service) m.push("Service type");
+    else if (a.street.trim() && a.city.trim() && !o.distance) m.push("Address verification");
   }
   if (o.fulfillment === "pickup" && !o.pickupLocation) m.push("Pickup location");
-  if (!o.eventDate) m.push("Event date");
-  if (!o.eventTime) m.push("Event time");
-  if (!o.eventType) m.push("Event type");
   return m;
+}
+
+/** Weekday name for a yyyy-mm-dd date, independent of the visitor's time zone. */
+export function dayOfWeek(date: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "";
+  const d = new Date(`${date}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
 }

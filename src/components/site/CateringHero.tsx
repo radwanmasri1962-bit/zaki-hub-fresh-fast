@@ -20,8 +20,8 @@ export function CateringHero() {
           Minimum catering order: {cateringMinimumGuests} guests.
         </p>
         <div className="mt-5 flex flex-col items-start gap-2">
-          <Button disabled type="button" className="h-auto min-h-11 w-full whitespace-normal px-3 py-3 text-xs font-semibold disabled:opacity-100">
-            BUILD YOUR CATERING ORDER
+          <Button asChild className="h-auto min-h-11 w-full whitespace-normal px-3 py-3 text-xs font-semibold">
+            <a href="#catering-order">BUILD YOUR CATERING ORDER</a>
           </Button>
           {cateringMenuPdfAvailable && <Button asChild variant="outline" className="h-auto min-h-11 w-full whitespace-normal border-primary bg-food-surface px-3 py-3 text-xs font-semibold text-primary">
             <a href={cateringMenuPdf} download="zaki-catering-menu.pdf">DOWNLOAD CATERING MENU</a>

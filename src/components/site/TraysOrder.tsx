@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, ChevronUp, Pencil, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { trayProducts, type TrayCategory, type TrayProduct } from "@/data/catering";
 import {
-  CATERING_MIN_GUESTS, cartLines, cartSubtotal, foodSubtotal, lineSubtotal, recommendTrays, trayCartProduct, trayLineId, trayPrice, trayServings, trayYield,
+  lineSubtotal, recommendTrays, trayCartProduct, trayLineId, trayPrice, trayYield,
   type TraySize,
 } from "@/lib/catering-order";
 import { useCateringOrder } from "./CateringOrderContext";
@@ -71,39 +70,19 @@ function TrayCard({ p }: { p: TrayProduct }) {
 }
 
 export function TraysOrder() {
-  const { order, cart, removeLine, activeSection, backToCategories } = useCateringOrder();
+  const { activeSection } = useCateringOrder();
   const [filter, setFilter] = useState<Filter>("all");
-  const [summaryOpen, setSummaryOpen] = useState(false);
-  const ref = useRef<HTMLElement>(null);
-  const open = activeSection === "build-your-own-trays";
-  useEffect(() => {
-    if (!open) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    ref.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  }, [open]);
-  if (!open) return null;
-
-  const trayLines = [...cartLines(cart, "full-trays"), ...cartLines(cart, "half-trays")];
+  if (activeSection !== "build-your-own-trays") return null;
   const shown = trayProducts.filter((p) => filter === "all" || (filter === "vegetarian" ? p.vegetarian : p.category === filter));
-  const proteinShort = trayProducts.filter((p) => p.category === "proteins").reduce((sum, p) => {
-    const f = cart[trayLineId(p.id, "full")]?.quantity ?? 0, h = cart[trayLineId(p.id, "half")]?.quantity ?? 0;
-    return sum + (p.unit === "servings" ? trayServings(f, h, p.fullYield) : 0);
-  }, 0);
-  const edit = (lineId: string) => {
-    const productId = lineId.split("--")[0];
-    setFilter("all");
-    requestAnimationFrame(() => document.getElementById(`tray-card-${productId}`)?.scrollIntoView({ block: "start" }));
-  };
 
   return (
-    <section ref={ref} id="trays-order" aria-labelledby="trays-heading" className="catering-planner-reveal mt-10 scroll-mt-24">
-      <div className="text-center">
-        <h3 id="trays-heading" className="text-2xl font-bold text-primary md:text-3xl">Build Your Own Catering Menu</h3>
-        <p className="mx-auto mt-2 max-w-2xl text-muted-foreground">Choose your favorite Mediterranean proteins, dips, salads, sides and desserts. Mix and match full and half trays to create your own catering spread.</p>
-        <p className="mt-2 font-semibold text-primary">Minimum catering order: {CATERING_MIN_GUESTS} guests</p>
+    <section id="trays-order" aria-labelledby="trays-heading" className="catering-planner-reveal">
+      <div>
+        <h3 id="trays-heading" className="text-xl font-bold text-primary md:text-2xl">Build Your Own Catering Menu</h3>
+        <p className="mt-1 text-sm text-muted-foreground">Mix and match full and half trays of proteins, dips, salads, sides and desserts.</p>
       </div>
 
-      <div role="group" aria-label="Filter tray products" className="mt-6 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:justify-center">
+      <div role="group" aria-label="Filter tray products" className="mt-4 flex gap-2 overflow-x-auto pb-1 md:flex-wrap">
         {filters.map((f) => (
           <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}
             className="shrink-0 rounded-full border border-primary/30 px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/5 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground">
@@ -112,54 +91,10 @@ export function TraysOrder() {
         ))}
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="min-w-0">
-          <ul data-testid="tray-grid" className="grid gap-x-5 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
-            {shown.map((p) => <TrayCard key={p.id} p={p} />)}
-          </ul>
-          <p className="text-sm text-muted-foreground">Special dietary requirements and food allergies must be confirmed by the Zaki catering team.</p>
-        </div>
-
-        <aside aria-labelledby="trays-summary-heading" className="z-20 h-fit rounded-xl border border-border bg-cream p-4 shadow-card max-lg:sticky max-lg:bottom-3 max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:sticky lg:top-24 lg:p-5 lg:shadow-none">
-          <button type="button" aria-expanded={summaryOpen} aria-controls="trays-summary-body" onClick={() => setSummaryOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 text-left lg:pointer-events-none">
-            <h4 id="trays-summary-heading" className="text-lg text-primary">Your Order</h4>
-            <span className="flex items-center gap-2 text-sm font-bold text-primary lg:hidden">{money(foodSubtotal(cart))}<ChevronUp className={`h-4 w-4 transition-transform ${summaryOpen ? "" : "rotate-180"}`} aria-hidden /></span>
-          </button>
-          <div id="trays-summary-body" className={`${summaryOpen ? "block" : "hidden"} max-h-[60vh] overflow-y-auto lg:block lg:max-h-none lg:overflow-visible`}>
-          <p className="mt-1 text-sm text-muted-foreground">{order.guests} guests · {order.vegetarian} vegetarian · {order.vegan} vegan</p>
-          {trayLines.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">No trays added yet.</p>
-          ) : (
-            <ul data-testid="tray-summary-lines" className="mt-3 space-y-3 text-sm">
-              {trayLines.map((l) => (
-                <li key={l.id} className="border-b border-border pb-3">
-                  <div className="flex justify-between gap-2"><span className="min-w-0 font-medium">{l.quantity} × {l.name}</span><span className="shrink-0 font-semibold">{money(lineSubtotal(l))}</span></div>
-                  <div className="mt-1 flex items-center justify-between gap-2 text-muted-foreground">
-                    <span>{money(l.unitPrice)} each · {(l.servingSize ?? 0) * l.quantity} {l.servingUnit}</span>
-                    <span className="flex shrink-0 gap-1">
-                      <button type="button" aria-label={`Edit ${l.name}`} onClick={() => edit(l.id)} className="grid h-8 w-8 place-items-center rounded-full hover:bg-primary/5"><Pencil className="h-3.5 w-3.5" aria-hidden /></button>
-                      <button type="button" aria-label={`Remove ${l.name}`} onClick={() => removeLine(l.id)} className="grid h-8 w-8 place-items-center rounded-full hover:bg-primary/5"><Trash2 className="h-3.5 w-3.5" aria-hidden /></button>
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-          <dl className="mt-3 space-y-2 text-sm" aria-live="polite">
-            <div className="flex justify-between"><dt>Trays subtotal</dt><dd data-testid="trays-subtotal" className="font-semibold">{money(cartSubtotal(cart, "full-trays") + cartSubtotal(cart, "half-trays"))}</dd></div>
-            <div className="flex justify-between border-t border-border pt-3 text-base"><dt className="font-semibold">Food subtotal</dt><dd data-testid="trays-food-subtotal" className="font-bold text-primary">{money(foodSubtotal(cart))}</dd></div>
-          </dl>
-          {trayLines.length > 0 && proteinShort > 0 && proteinShort < order.guests && (
-            <p role="status" className="mt-3 flex gap-2 text-sm"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden />Your chicken and gyro trays cover {proteinShort} of {order.guests} guests. Falafel and other trays can make up the rest.</p>
-          )}
-          {order.vegan > 0 && <p className="mt-3 text-sm text-muted-foreground">Vegan guests: the Zaki catering team will confirm suitable options.</p>}
-          <p className="mt-3 text-xs text-muted-foreground">Delivery, service and tax are not included.</p>
-          <Button type="button" variant="outline" onClick={backToCategories} className="mt-4 h-auto min-h-11 w-full whitespace-normal py-3">
-            <ArrowLeft className="h-4 w-4" aria-hidden />Continue Building Your Order
-          </Button>
-          </div>
-        </aside>
-      </div>
+      <ul data-testid="tray-grid" className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {shown.map((p) => <TrayCard key={p.id} p={p} />)}
+      </ul>
+      <p className="mt-3 text-sm text-muted-foreground">Special dietary requirements and food allergies must be confirmed by the Zaki catering team.</p>
     </section>
   );
 }

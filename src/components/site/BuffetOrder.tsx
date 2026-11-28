@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, Check, Minus, Pencil, Plus, Trash2 } from "lucide-react";
+import { AlertCircle, Check, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buffetPackages } from "@/data/catering";
 import {
-  CATERING_MIN_GUESTS, buffetDietaryNotes, buffetProteinsValid, cartLines, cartSubtotal, foodSubtotal, clampGuests,
+  CATERING_MIN_GUESTS, buffetDietaryNotes, buffetProteinsValid, clampGuests,
   lineSubtotal, proteinLabels, toggleProtein, type Protein,
 } from "@/lib/catering-order";
 import { useCateringOrder } from "./CateringOrderContext";
@@ -86,26 +86,20 @@ function Customizer({ pkg, onDone }: { pkg: Pkg; onDone: () => void }) {
 }
 
 export function BuffetOrder() {
-  const { order, cart, removeLine, activeSection, backToCategories } = useCateringOrder();
+  const { cart, activeSection } = useCateringOrder();
   const [selected, setSelected] = useState<string | null>(null);
-  const ref = useRef<HTMLElement>(null);
-  const open = activeSection === "buffet-packages";
-  useEffect(() => {
-    if (open) ref.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-  }, [open]);
-  if (!open) return null;
+  if (activeSection !== "buffet-packages") return null;
 
   const pkg = buffetPackages.find((p) => p.id === selected);
-  const lines = cartLines(cart);
 
   return (
-    <section ref={ref} id="buffet-order" aria-labelledby="buffet-heading" className="catering-planner-reveal mt-10 scroll-mt-24">
-      <div className="text-center">
-        <h3 id="buffet-heading" className="text-2xl font-bold text-primary md:text-3xl">Choose Your Buffet Package</h3>
-        <p className="mx-auto mt-2 max-w-2xl text-muted-foreground">Complete Mediterranean catering spreads, freshly prepared for gatherings of {CATERING_MIN_GUESTS} or more.</p>
+    <section id="buffet-order" aria-labelledby="buffet-heading" className="catering-planner-reveal">
+      <div>
+        <h3 id="buffet-heading" className="text-xl font-bold text-primary md:text-2xl">Choose Your Buffet Package</h3>
+        <p className="mt-1 text-sm text-muted-foreground">Complete Mediterranean spreads, freshly prepared for gatherings of {CATERING_MIN_GUESTS} or more.</p>
       </div>
 
-      <ul className="mt-8 grid gap-5 md:grid-cols-3">
+      <ul className="mt-5 grid gap-4 md:grid-cols-3">
         {buffetPackages.map((p) => {
           const inCart = !!cart[p.id];
           return (
@@ -132,40 +126,6 @@ export function BuffetOrder() {
 
       {pkg && <Customizer key={pkg.id} pkg={pkg} onDone={() => setSelected(null)} />}
 
-      <aside aria-labelledby="catering-cart-heading" className="mt-8 rounded-xl border border-border bg-cream p-5 md:p-6">
-        <h4 id="catering-cart-heading" className="text-lg text-primary">Your Catering Order</h4>
-        <p className="mt-1 text-sm text-muted-foreground">{order.guests} guests · {order.vegetarian} vegetarian · {order.vegan} vegan</p>
-        {lines.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">Nothing added yet.</p>
-        ) : (
-          <ul className="mt-3 divide-y divide-border" data-testid="catering-cart">
-            {lines.map((l) => (
-              <li key={l.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3 text-sm">
-                <div className="min-w-0">
-                  <p className="font-semibold">{l.name}</p>
-                  <p className="text-muted-foreground">
-                    {l.section === "buffet-packages" ? `${l.quantity} guests × ${money(l.unitPrice)}` : `${l.quantity} × ${money(l.unitPrice)}`}
-                    {l.proteins?.length ? ` · ${l.proteins.map((x) => proteinLabels[x as Protein]).join(", ")}` : ""}
-                  </p>
-                  {l.dietaryNotes?.map((n) => <p key={n} className="text-xs text-muted-foreground">{n}</p>)}
-                </div>
-                <p className="text-right font-semibold text-primary">{money(lineSubtotal(l))}</p>
-                {l.section === "buffet-packages" && (
-                  <div className="col-span-2 flex gap-4">
-                    <button type="button" onClick={() => setSelected(l.id)} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"><Pencil className="h-3.5 w-3.5" aria-hidden />Edit {l.name}</button>
-                    <button type="button" onClick={() => { removeLine(l.id); if (selected === l.id) setSelected(null); }} className="inline-flex items-center gap-1 text-xs font-semibold text-destructive hover:underline"><Trash2 className="h-3.5 w-3.5" aria-hidden />Remove {l.name}</button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-3 flex justify-between border-t border-border pt-3"><span className="font-semibold">Food subtotal</span><span data-testid="catering-cart-total" className="font-bold text-primary">{money(foodSubtotal(cart))}</span></div>
-        <p className="mt-2 text-xs text-muted-foreground">Delivery, staffed service and tax are not included. Chafing equipment and staffed service are not part of the package price.</p>
-        <Button type="button" variant="outline" onClick={backToCategories} className="mt-4 h-auto min-h-11 w-full whitespace-normal py-3 sm:w-auto sm:px-6">
-          <ArrowLeft className="h-4 w-4" aria-hidden />Continue Building Your Order
-        </Button>
-      </aside>
     </section>
   );
 }

@@ -146,11 +146,12 @@ test("Drinks & Extras get their own subtotal and are excluded from food", () => 
 
 import { plannerMissing } from "./catering-order";
 
-test("Food ordering waits for location, event details and service", () => {
+test("Event details need date, time, fulfillment and a verified delivery address", () => {
   const o = initialCateringOrder("boxed-meals");
   expect(plannerMissing(o)).toContain("Delivery or pickup");
-  const pickup = { ...o, fulfillment: "pickup", pickupLocation: "budd-dairy", eventDate: "2026-12-10", eventTime: "12:00", eventType: "Office Lunch" };
+  const pickup = { ...o, fulfillment: "pickup", pickupLocation: "budd-dairy", eventDate: "2026-12-10", eventTime: "12:00" };
   expect(plannerMissing(pickup)).toEqual([]);
-  const delivery = { ...pickup, fulfillment: "delivery", address: { ...o.address, street: "1 Main St", city: "Columbus", zip: "4321" } };
-  expect(plannerMissing(delivery)).toEqual(["ZIP code", "Service type"]);
+  const delivery = { ...pickup, fulfillment: "delivery", address: { ...o.address, street: "1 Main St", city: "Columbus", zip: "43215" } };
+  expect(plannerMissing(delivery)).toEqual(["Address verification"]);
+  expect(plannerMissing({ ...delivery, distance: { miles: 3, verifiedAddress: "x" } })).toEqual([]);
 });
