@@ -1,4 +1,5 @@
 # Stage one update
+- [x] Restructure Catering below its preserved hero with compact occasions and the supplied food-truck promotion, change the minimum to 5 guests, remove duplicated occasion descriptions, and verify desktop/mobile without publishing; 70 tests pass, no overflow or page errors
 - [x] Remove the Catering PDF reader, connect the hero download and prepare the digital-menu section; verified hero immediately below navigation at 1280/693/390 pixels, PDF downloads, contacts/footer and original quote notice preserved; 70 tests pass, not published
 - [x] Correct Catering page sequence to hero, menu viewer, contacts and unchanged quote form; verified desktop/tablet/mobile PDF rendering, hidden sidebar, fit-width, open/download and original quote notice; 57 tests pass; browser-owned dark toolbar retained, not published
 - [x] Redesign only the Catering hero with the supplied untouched 3:1 image, green typography, exact copy and unconnected buttons; verified at 1280/1920/693/390 pixels and 57 content tests without publishing
