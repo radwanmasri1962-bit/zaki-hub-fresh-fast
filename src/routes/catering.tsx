@@ -43,47 +43,50 @@ const occasions = [
 function CateringPage() {
   return (
     <>
-      <section className="mx-auto max-w-5xl px-4 py-14 md:px-6 md:py-20">
-        <h1 className="text-4xl font-bold md:text-6xl">Catering</h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground md:text-lg">
-          Fresh, halal Mediterranean for offices, meetings and events. Boxed meals, buffet packages and trays, made fresh and delivered across Columbus.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Button asChild className="h-auto rounded-xl px-6 py-3.5 font-semibold">
-            <a href={cateringMenuPdf} target="_blank" rel="noopener noreferrer">View Catering Menu</a>
-          </Button>
-          <Button asChild variant="outline" className="h-auto rounded-xl px-6 py-3.5 font-semibold">
-            <a href={cateringMenuPdf} download="zaki-catering-menu.pdf">Download PDF</a>
-          </Button>
-        </div>
-      </section>
+      <CateringHero />
 
-      <section className="mx-auto hidden max-w-6xl px-4 pb-14 md:block md:px-6">
-        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-          <object
-            type="application/pdf"
-            data={cateringMenuPdf}
-            aria-label="Zaki catering menu PDF"
-            className="h-[900px] w-full"
-          >
-            <p className="p-6 text-sm text-muted-foreground">
-              The menu isn’t displaying here.{" "}
-              <a
-                className="font-semibold text-primary underline underline-offset-4"
-                href={cateringMenuPdf}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open the catering menu PDF
-              </a>
-              .
+      <section aria-labelledby="catering-menu-heading" className="bg-background px-4 py-10 md:px-6 md:py-12">
+        <div className="mx-auto max-w-[1440px]">
+          <div className="text-center">
+            <h2 id="catering-menu-heading" className="text-3xl font-bold md:text-4xl">Explore Our Catering Menu</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-muted-foreground md:text-lg">
+              Discover our boxed meals, buffet packages and catering trays. Freshly prepared for gatherings of 10 or more.
             </p>
-          </object>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Button asChild className="h-auto rounded-xl px-6 py-3.5 font-semibold">
+                <a href={cateringMenuPdf} target="_blank" rel="noopener noreferrer">View Catering Menu</a>
+              </Button>
+              <Button asChild variant="outline" className="h-auto rounded-xl px-6 py-3.5 font-semibold">
+                <a href={cateringMenuPdf} download="zaki-catering-menu.pdf">Download PDF</a>
+              </Button>
+            </div>
+          </div>
+          <div className="mt-6 overflow-hidden border border-border bg-background">
+            <object
+              type="application/pdf"
+              data={`${cateringMenuPdf}#view=FitH&navpanes=0&toolbar=1`}
+              aria-label="Zaki catering menu PDF"
+              className="block h-[70svh] min-h-[480px] w-full md:h-[900px]"
+            >
+              <p className="p-6 text-sm text-muted-foreground">
+                The menu isn’t displaying here.{" "}
+                <a
+                  className="font-semibold text-primary underline underline-offset-4"
+                  href={cateringMenuPdf}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open the catering menu PDF
+                </a>
+                .
+              </p>
+            </object>
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 pb-14 md:px-6">
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
+      <section aria-label="Catering contact information" className="mx-auto max-w-6xl px-4 pb-2 md:px-6">
+        <div className="border-y border-border py-6">
           <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Catering contact</h2>
           <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
             {cateringContacts.map((person) => (
@@ -103,8 +106,6 @@ function CateringPage() {
           </ul>
         </div>
       </section>
-
-      <CateringHero />
 
       <section id="inquiry" className="scroll-mt-24 bg-background section-pad">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 md:grid-cols-[2fr_3fr] md:px-6 lg:gap-14">

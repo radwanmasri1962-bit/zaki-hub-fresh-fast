@@ -21,3 +21,4 @@
 - Keep homepage recognition in the hero text flow above the headline, separate from navigation, in a dedicated component using the pixel-preserved seal and original certificate with the shared dialog, so spacing prevents overlaps and accessible enlargement preserves the artwork.
 - Keep the catering menu PDF in public/catering/ and its path plus catering contacts in src/data/catering.ts, so the catering page's view, download and tap-to-call links stay synchronized instead of duplicating details in markup.
 - Keep the Catering hero in its own component with scoped styling and an uncropped image; stack text above photography on narrower screens so edits cannot affect other page sections.
+- Preserve the native Catering PDF viewer and its toolbar; use supported PDF open parameters for fit-width and hidden navigation because browser-owned appearance and optional AI tools cannot be controlled by app CSS.

@@ -10,9 +10,9 @@ export function CateringHero() {
         <p className="text-xs font-semibold uppercase leading-relaxed">
           HALAL MEDITERRANEAN CATERING
         </p>
-        <h2 className="mt-3 text-4xl font-bold leading-[1.1] xl:text-[32px] 2xl:text-[40px]">
+        <h1 className="mt-3 text-4xl font-bold leading-[1.1] xl:text-[32px] 2xl:text-[40px]">
           Fresh. Fast.<br />Always Zaki.
-        </h2>
+        </h1>
         <p className="mt-4 text-sm leading-relaxed">
           Boxed meals, buffet packages and build-your-own trays. Made fresh and delivered across Columbus.
         </p>

@@ -1,4 +1,5 @@
 # Stage one update
+- [x] Correct Catering page sequence to hero, menu viewer, contacts and unchanged quote form; verified desktop/tablet/mobile PDF rendering, hidden sidebar, fit-width, open/download and original quote notice; 57 tests pass; browser-owned dark toolbar retained, not published
 - [x] Redesign only the Catering hero with the supplied untouched 3:1 image, green typography, exact copy and unconnected buttons; verified at 1280/1920/693/390 pixels and 57 content tests without publishing
 - [x] Keep the existing catering banner and quote form below the PDF section; replaced only the catering banner photo with the supplied Mediterranean feast image; verified desktop/mobile and 56 content tests, not published
 - [x] Add /catering page with the supplied menu PDF at public/catering/zaki-catering-menu.pdf, view/download buttons, inline desktop viewer, tap-to-call contacts and nav link after Menu; verified desktop/mobile and other pages unchanged; 69 tests passed, not published
