@@ -214,3 +214,14 @@
     padding-block: 6rem;
   }
 }
+
+.catering-planner-reveal {
+  animation: catering-planner-in 320ms ease-out;
+}
+@keyframes catering-planner-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catering-planner-reveal { animation: none; }
+}

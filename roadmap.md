@@ -1,4 +1,5 @@
 # Stage one update
+- [x] Catering: new category photos (4:3) and inline event planner with shared order state; Continue buttons await ordering sections
 - [x] Add custom Catering occasion illustrations and three original-photo category cards; outdated PDF offer hidden, approved sections preserved, 61 content tests pass and 1280/693/390 layouts verified; buttons await future ordering, not published.
 - [x] Restructure Catering below its preserved hero with compact occasions and the supplied food-truck promotion, change the minimum to 5 guests, remove duplicated occasion descriptions, and verify desktop/mobile without publishing; 70 tests pass, no overflow or page errors
 - [x] Remove the Catering PDF reader, connect the hero download and prepare the digital-menu section; verified hero immediately below navigation at 1280/693/390 pixels, PDF downloads, contacts/footer and original quote notice preserved; 70 tests pass, not published
