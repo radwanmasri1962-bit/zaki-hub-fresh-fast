@@ -6,6 +6,10 @@ import { CATERING_MIN_GUESTS, continueLabels, foodSubtotal, plannerMissing, stan
 import { locations } from "@/data/locations";
 import { eventTypes, serviceOptions } from "@/lib/catering-delivery";
 import { DeliveryEstimate } from "./DeliveryEstimate";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { verifyDeliveryAddress } from "@/lib/catering-address.functions";
 import { useCateringOrder } from "./CateringOrderContext";
 
 const input = "w-full rounded-lg border border-input bg-white px-3 py-2.5 text-base outline-hidden focus:border-primary focus:ring-2 focus:ring-ring/30";
@@ -52,8 +56,20 @@ export function CateringPlanner() {
     ref.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }, [plannerOpen, order.style]);
 
+  const verifyFn = useServerFn(verifyDeliveryAddress);
+  const [verifyError, setVerifyError] = useState("");
+  const verify = useMutation({
+    mutationFn: (a: CateringOrder["address"]) => verifyFn({ data: { street: a.street, unit: a.unit, city: a.city, state: a.state, zip: a.zip } }),
+    onSuccess: (r, a) => {
+      if (r.ok) { setVerifyError(""); update({ address: a, distance: { miles: r.miles, verifiedAddress: r.formattedAddress } }); }
+      else setVerifyError(r.message);
+    },
+    onError: () => setVerifyError("Address verification is temporarily unavailable. Please try again or call us."),
+  });
+
   if (!plannerOpen) return null;
-  const setAddress = (patch: Partial<CateringOrder["address"]>) => update({ address: { ...order.address, ...patch }, distance: null });
+  const canVerify = !!order.address.street.trim() && !!order.address.city.trim() && /^[A-Za-z]{2}$/.test(order.address.state) && /^\d{5}(-\d{4})?$/.test(order.address.zip.trim());
+  const setAddress = (patch: Partial<CateringOrder["address"]>) => { setVerifyError(""); update({ address: { ...order.address, ...patch }, distance: null }); };
   const missing = plannerMissing(order);
   const today = new Date().toISOString().slice(0, 10);
 
@@ -77,6 +93,16 @@ export function CateringPlanner() {
             <div className="sm:col-span-3"><Field id="addr-city" text="City"><input id="addr-city" autoComplete="address-level2" value={order.address.city} onChange={(e) => setAddress({ city: e.target.value })} className={input} /></Field></div>
             <div className="sm:col-span-1"><Field id="addr-state" text="State"><input id="addr-state" autoComplete="address-level1" maxLength={2} value={order.address.state} onChange={(e) => setAddress({ state: e.target.value.toUpperCase() })} className={input} /></Field></div>
             <div className="sm:col-span-2"><Field id="addr-zip" text="ZIP code"><input id="addr-zip" autoComplete="postal-code" inputMode="numeric" maxLength={10} value={order.address.zip} onChange={(e) => setAddress({ zip: e.target.value })} className={input} /></Field></div>
+            <div className="flex flex-col gap-2 sm:col-span-6 sm:flex-row sm:items-center">
+              <Button type="button" variant="outline" disabled={!canVerify || verify.isPending || !!order.distance} onClick={() => verify.mutate(order.address)} className="h-auto min-h-11 shrink-0 px-5 py-2.5">
+                {verify.isPending ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Verifying…</> : order.distance ? "Address Verified" : "Verify Address"}
+              </Button>
+              <p data-testid="address-status" role="status" className="min-w-0 text-sm">
+                {order.distance ? <span className="flex items-start gap-1.5 text-primary"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{order.distance.verifiedAddress} · {order.distance.miles} mi driving</span>
+                  : verifyError ? <span className="text-destructive">{verifyError}</span>
+                  : <span className="text-muted-foreground">Enter the full address, then verify it to calculate delivery.</span>}
+              </p>
+            </div>
             <div className="sm:col-span-6"><Field id="addr-notes" text="Delivery instructions" optional><input id="addr-notes" value={order.address.instructions} onChange={(e) => update({ address: { ...order.address, instructions: e.target.value } })} placeholder="Loading dock, parking, building access" className={input} /></Field></div>
           </div>
         )}
