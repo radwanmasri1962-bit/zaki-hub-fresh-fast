@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Briefcase, Cake, GraduationCap, Heart, Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import foodTruckImage from "@/assets/zaki-food-truck-event.png.asset.json";
 import { CateringHero } from "@/components/site/CateringHero";
+import { CateringOccasionArt } from "@/components/site/CateringOccasionArt";
+import { CateringStyles } from "@/components/site/CateringStyles";
 import { InquiryForm } from "@/components/site/InquiryForm";
 import { Button } from "@/components/ui/button";
 import { contact } from "@/data/locations";
@@ -35,11 +37,11 @@ export const Route = createFileRoute("/catering")({
 });
 
 const occasions = [
-  { icon: Briefcase, title: "Office Lunches & Corporate Events" },
-  { icon: Cake, title: "Birthdays & Family Celebrations" },
-  { icon: GraduationCap, title: "Graduations & Milestones" },
-  { icon: Heart, title: "Weddings & Community Gatherings" },
-];
+  { art: "office", title: "Office Lunches & Corporate Events" },
+  { art: "celebration", title: "Birthdays & Family Celebrations" },
+  { art: "graduation", title: "Graduations & Milestones" },
+  { art: "wedding", title: "Weddings & Community Gatherings" },
+] as const;
 
 function CateringPage() {
   return (
@@ -53,9 +55,7 @@ function CateringPage() {
           <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-6">
             {occasions.map((occasion) => (
               <li key={occasion.title} className="flex min-w-0 flex-col items-center gap-3 text-center">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-primary/10 bg-primary/5">
-                  <occasion.icon className="h-6 w-6 text-primary" strokeWidth={1.7} aria-hidden />
-                </span>
+                <CateringOccasionArt occasion={occasion.art} />
                 <h3 className="text-sm font-semibold leading-snug">{occasion.title}</h3>
               </li>
             ))}
@@ -93,16 +93,7 @@ function CateringPage() {
         </div>
       </section>
 
-      <section aria-labelledby="catering-menu-heading" className="bg-background px-4 py-10 md:px-6 md:py-12">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="text-center">
-            <h2 id="catering-menu-heading" className="text-3xl font-bold md:text-4xl">Explore Our Catering Menu</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-muted-foreground md:text-lg">
-              Freshly prepared Mediterranean favorites for gatherings of 5 or more.
-            </p>
-          </div>
-        </div>
-      </section>
+      <CateringStyles />
 
       <section aria-label="Catering contact information" className="mx-auto max-w-6xl px-4 pb-2 md:px-6">
         <div className="border-y border-border py-6">

@@ -1,6 +1,6 @@
 import heroImage from "@/assets/catering-feast-white.png.asset.json";
 import { Button } from "@/components/ui/button";
-import { cateringMenuPdf, cateringMinimumGuests } from "@/data/catering";
+import { cateringMenuPdf, cateringMenuPdfAvailable, cateringMinimumGuests } from "@/data/catering";
 
 export function CateringHero() {
   return (
@@ -23,9 +23,9 @@ export function CateringHero() {
           <Button disabled type="button" className="h-auto min-h-11 w-full whitespace-normal px-3 py-3 text-xs font-semibold disabled:opacity-100">
             BUILD YOUR CATERING ORDER
           </Button>
-          <Button asChild variant="outline" className="h-auto min-h-11 w-full whitespace-normal border-primary bg-food-surface px-3 py-3 text-xs font-semibold text-primary">
+          {cateringMenuPdfAvailable && <Button asChild variant="outline" className="h-auto min-h-11 w-full whitespace-normal border-primary bg-food-surface px-3 py-3 text-xs font-semibold text-primary">
             <a href={cateringMenuPdf} download="zaki-catering-menu.pdf">DOWNLOAD CATERING MENU</a>
-          </Button>
+          </Button>}
         </div>
       </div>
       <img

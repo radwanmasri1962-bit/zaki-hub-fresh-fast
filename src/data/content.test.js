@@ -4,7 +4,23 @@ import { join } from "node:path";
 import { signatureItems, menu, featuredBowls } from "./menu";
 import { menuItemAnchor } from "../lib/menu-anchors";
 import { locations, buddDairyHours, worthingtonHours, contact, locationOrderingUrl, worthingtonOrderingUrl } from "./locations";
-import { cateringMenuPdf, cateringContacts, cateringMinimumGuests } from "./catering";
+import { cateringMenuPdf, cateringMenuPdfAvailable, cateringStyles, cateringContacts, cateringMinimumGuests } from "./catering";
+
+test("Outdated Catering PDF is not offered until a corrected version is supplied", () => {
+  expect(cateringMenuPdfAvailable).toBe(false);
+});
+
+test("Individual boxed catering meals cost $15 per person", () => {
+  expect(cateringStyles.find(style => style.id === "boxed-meals")).toMatchObject({ price: 15, startingAt: false, unit: "person" });
+});
+
+test("Catering buffet packages start at $15.50 per person", () => {
+  expect(cateringStyles.find(style => style.id === "buffet-packages")).toMatchObject({ price: 15.5, startingAt: true, unit: "person" });
+});
+
+test("Build your own catering trays start at $12 per tray", () => {
+  expect(cateringStyles.find(style => style.id === "build-your-own-trays")).toMatchObject({ price: 12, startingAt: true, unit: "tray" });
+});
 
 test("Catering requires a minimum order of 5 guests", () => {
   expect(cateringMinimumGuests).toBe(5);
