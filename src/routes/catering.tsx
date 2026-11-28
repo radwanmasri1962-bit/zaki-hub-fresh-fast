@@ -2,9 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Briefcase, Cake, GraduationCap, Heart, Mail, Phone } from "lucide-react";
 import { CateringHero } from "@/components/site/CateringHero";
 import { InquiryForm } from "@/components/site/InquiryForm";
-import { Button } from "@/components/ui/button";
 import { contact } from "@/data/locations";
-import { cateringContacts, cateringMenuPdf } from "@/data/catering";
+import { cateringContacts } from "@/data/catering";
 
 export const Route = createFileRoute("/catering")({
   head: () => ({
@@ -50,37 +49,8 @@ function CateringPage() {
           <div className="text-center">
             <h2 id="catering-menu-heading" className="text-3xl font-bold md:text-4xl">Explore Our Catering Menu</h2>
             <p className="mx-auto mt-3 max-w-2xl text-muted-foreground md:text-lg">
-              Discover our boxed meals, buffet packages and catering trays. Freshly prepared for gatherings of 10 or more.
+              Freshly prepared Mediterranean favorites for gatherings of 10 or more.
             </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Button asChild className="h-auto rounded-xl px-6 py-3.5 font-semibold">
-                <a href={cateringMenuPdf} target="_blank" rel="noopener noreferrer">View Catering Menu</a>
-              </Button>
-              <Button asChild variant="outline" className="h-auto rounded-xl px-6 py-3.5 font-semibold">
-                <a href={cateringMenuPdf} download="zaki-catering-menu.pdf">Download PDF</a>
-              </Button>
-            </div>
-          </div>
-          <div className="mt-6 overflow-hidden border border-border bg-background">
-            <object
-              type="application/pdf"
-              data={`${cateringMenuPdf}#view=FitH&navpanes=0&toolbar=1`}
-              aria-label="Zaki catering menu PDF"
-              className="block h-[70svh] min-h-[480px] w-full md:h-[900px]"
-            >
-              <p className="p-6 text-sm text-muted-foreground">
-                The menu isn’t displaying here.{" "}
-                <a
-                  className="font-semibold text-primary underline underline-offset-4"
-                  href={cateringMenuPdf}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open the catering menu PDF
-                </a>
-                .
-              </p>
-            </object>
           </div>
         </div>
       </section>
