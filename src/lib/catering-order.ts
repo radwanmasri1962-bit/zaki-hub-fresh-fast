@@ -41,7 +41,7 @@ export function initialCateringOrder(style: CateringStyleId): CateringOrder {
 
 /* ---------- Shared catering cart (boxed meals now; buffets, trays, desserts, drinks, services later) ---------- */
 
-export type CartSection = "boxed-meals" | "buffet-packages" | "full-trays" | "half-trays" | "desserts" | "beverages" | "services";
+export type CartSection = "boxed-meals" | "buffet-packages" | "full-trays" | "half-trays" | "desserts" | "beverages" | "extras" | "services";
 
 export type CartProduct = { id: string; section: CartSection; name: string; unitPrice: number; vegetarian: boolean };
 export type CartLine = CartProduct & { quantity: number; proteins?: string[]; dietaryNotes?: string[]; traySize?: "full" | "half"; servingSize?: number; servingUnit?: string };
@@ -163,3 +163,29 @@ export function recommendTrays(servingsNeeded: number, fullYield: number) {
 export function trayServings(full: number, half: number, fullYield: number) {
   return full * fullYield + half * (fullYield / 2);
 }
+
+/* ---------- Drinks & Extras: never count toward the food minimum ---------- */
+export const subtotalGroups = [
+  { id: "boxed", label: "Boxed Meals", sections: ["boxed-meals"] },
+  { id: "buffet", label: "Buffet Packages", sections: ["buffet-packages"] },
+  { id: "trays", label: "Catering Trays", sections: ["full-trays", "half-trays"] },
+  { id: "extras", label: "Drinks & Extras", sections: ["beverages", "extras"] },
+] as const satisfies readonly { id: string; label: string; sections: readonly CartSection[] }[];
+
+/** Per-group subtotals (only groups with items) plus the combined subtotal. */
+export function orderSubtotals(cart: CateringCart) {
+  const groups = subtotalGroups
+    .map((g) => {
+      const lines = Object.values(cart).filter((l) => (g.sections as readonly CartSection[]).includes(l.section));
+      return { id: g.id, label: g.label, count: lines.length, subtotal: Math.round(lines.reduce((s, l) => s + lineSubtotal(l), 0) * 100) / 100 };
+    })
+    .filter((g) => g.count > 0);
+  return { groups, combined: cartSubtotal(cart) };
+}
+
+export function foodSubtotal(cart: CateringCart) {
+  return Math.round(Object.values(cart).filter((l) => l.section !== "beverages" && l.section !== "extras").reduce((s, l) => s + lineSubtotal(l), 0) * 100) / 100;
+}
+
+/** Complimentary disposables: one set per guest. */
+export const complimentaryDisposables = (guests: number) => ({ plates: guests, cutlery: guests, napkins: guests });

@@ -1,4 +1,5 @@
 # Stage one update
+- [x] Catering: shared Drinks & Extras (soda, water, warming kit), included disposables, per-category and combined subtotals; Delivery & Service button prepared (disabled)
 - [x] Catering: Build Your Own Trays ordering (11 products, full/half trays, filters, shared cart); Tzatziki/Spicy Feta held pending price approval
 - [x] Catering trays: all 11 photos, approved Tzatziki/Spicy Feta prices, one aligned grid, mobile expandable summary
 - [x] Catering: refined occasion icons, minimum 10 guests, Buffet Packages ordering with shared cart

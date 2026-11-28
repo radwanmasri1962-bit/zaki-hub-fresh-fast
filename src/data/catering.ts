@@ -114,3 +114,9 @@ export const trayProducts: TrayProduct[] = [
   tray({ id: "tray-pita-sauces", category: "salads-sides", name: "Pita & Sauces", description: "Warm pita triangles, garlic sauce and tzatziki.", fullPrice: 20, fullYield: 10, unit: "servings", labels: ["Vegetarian"], vegetarian: true, vegan: false, image: trayPitaImg.url }),
   tray({ id: "tray-walnut-baklava", category: "desserts", name: "Walnut Baklava", description: "Traditional layered phyllo pastry with walnuts.", fullPrice: 45, fullYield: 20, unit: "pieces", labels: ["Vegetarian", "Contains walnuts"], vegetarian: true, image: trayBaklavaImg.url }),
 ];
+
+export const cateringExtras = [
+  { id: "extra-canned-soda", section: "beverages" as const, name: "Canned Soda", description: "Assorted canned soft drinks.", unitPrice: 2.5, unit: "each", vegetarian: true, icon: "soda" as const },
+  { id: "extra-bottled-water", section: "beverages" as const, name: "Bottled Water", description: "Individual bottles of drinking water.", unitPrice: 2, unit: "each", vegetarian: true, icon: "water" as const },
+  { id: "extra-warming-kit", section: "extras" as const, name: "Disposable Warming Kit", description: "Includes warming rack, aluminum water pan and fuel.", unitPrice: 15, unit: "per kit", vegetarian: true, icon: "warming" as const },
+];

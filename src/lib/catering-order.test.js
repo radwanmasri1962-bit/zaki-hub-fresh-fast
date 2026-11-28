@@ -130,3 +130,16 @@ test("Full and half trays of the same product are separate cart lines", () => {
   expect(h.servingSize).toBe(5);
   expect(trayPrice(p, "half")).toBe(51);
 });
+
+import { orderSubtotals, foodSubtotal, setCartQuantity as setQ } from "./catering-order";
+
+test("Drinks & Extras get their own subtotal and are excluded from food", () => {
+  let c = {};
+  c = setQ(c, { id: "soda", section: "beverages", name: "Canned Soda", unitPrice: 2.5, vegetarian: true }, 12);
+  c = setQ(c, { id: "kit", section: "extras", name: "Warming Kit", unitPrice: 15, vegetarian: true }, 2);
+  c = setQ(c, { id: "box", section: "boxed-meals", name: "Box", unitPrice: 15, vegetarian: false }, 10);
+  const s = orderSubtotals(c);
+  expect(s.groups.map((g) => [g.id, g.subtotal])).toEqual([["boxed", 150], ["extras", 60]]);
+  expect(s.combined).toBe(210);
+  expect(foodSubtotal(c)).toBe(150);
+});

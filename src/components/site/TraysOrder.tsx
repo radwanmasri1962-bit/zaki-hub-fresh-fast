@@ -3,7 +3,7 @@ import { AlertCircle, ArrowLeft, ChevronUp, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { trayProducts, type TrayCategory, type TrayProduct } from "@/data/catering";
 import {
-  CATERING_MIN_GUESTS, cartLines, cartSubtotal, lineSubtotal, recommendTrays, trayCartProduct, trayLineId, trayPrice, trayServings, trayYield,
+  CATERING_MIN_GUESTS, cartLines, cartSubtotal, foodSubtotal, lineSubtotal, recommendTrays, trayCartProduct, trayLineId, trayPrice, trayServings, trayYield,
   type TraySize,
 } from "@/lib/catering-order";
 import { useCateringOrder } from "./CateringOrderContext";
@@ -123,7 +123,7 @@ export function TraysOrder() {
         <aside aria-labelledby="trays-summary-heading" className="z-20 h-fit rounded-xl border border-border bg-cream p-4 shadow-card max-lg:sticky max-lg:bottom-3 max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:sticky lg:top-24 lg:p-5 lg:shadow-none">
           <button type="button" aria-expanded={summaryOpen} aria-controls="trays-summary-body" onClick={() => setSummaryOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 text-left lg:pointer-events-none">
             <h4 id="trays-summary-heading" className="text-lg text-primary">Your Order</h4>
-            <span className="flex items-center gap-2 text-sm font-bold text-primary lg:hidden">{money(cartSubtotal(cart))}<ChevronUp className={`h-4 w-4 transition-transform ${summaryOpen ? "" : "rotate-180"}`} aria-hidden /></span>
+            <span className="flex items-center gap-2 text-sm font-bold text-primary lg:hidden">{money(foodSubtotal(cart))}<ChevronUp className={`h-4 w-4 transition-transform ${summaryOpen ? "" : "rotate-180"}`} aria-hidden /></span>
           </button>
           <div id="trays-summary-body" className={`${summaryOpen ? "block" : "hidden"} max-h-[60vh] overflow-y-auto lg:block lg:max-h-none lg:overflow-visible`}>
           <p className="mt-1 text-sm text-muted-foreground">{order.guests} guests · {order.vegetarian} vegetarian · {order.vegan} vegan</p>
@@ -147,7 +147,7 @@ export function TraysOrder() {
           )}
           <dl className="mt-3 space-y-2 text-sm" aria-live="polite">
             <div className="flex justify-between"><dt>Trays subtotal</dt><dd data-testid="trays-subtotal" className="font-semibold">{money(cartSubtotal(cart, "full-trays") + cartSubtotal(cart, "half-trays"))}</dd></div>
-            <div className="flex justify-between border-t border-border pt-3 text-base"><dt className="font-semibold">Food subtotal</dt><dd data-testid="trays-food-subtotal" className="font-bold text-primary">{money(cartSubtotal(cart))}</dd></div>
+            <div className="flex justify-between border-t border-border pt-3 text-base"><dt className="font-semibold">Food subtotal</dt><dd data-testid="trays-food-subtotal" className="font-bold text-primary">{money(foodSubtotal(cart))}</dd></div>
           </dl>
           {trayLines.length > 0 && proteinShort > 0 && proteinShort < order.guests && (
             <p role="status" className="mt-3 flex gap-2 text-sm"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden />Your chicken and gyro trays cover {proteinShort} of {order.guests} guests. Falafel and other trays can make up the rest.</p>

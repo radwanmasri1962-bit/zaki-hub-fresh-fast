@@ -3,7 +3,7 @@ import { AlertCircle, ArrowLeft, Check, Minus, Pencil, Plus, Trash2 } from "luci
 import { Button } from "@/components/ui/button";
 import { buffetPackages } from "@/data/catering";
 import {
-  CATERING_MIN_GUESTS, buffetDietaryNotes, buffetProteinsValid, cartLines, cartSubtotal, clampGuests,
+  CATERING_MIN_GUESTS, buffetDietaryNotes, buffetProteinsValid, cartLines, cartSubtotal, foodSubtotal, clampGuests,
   lineSubtotal, proteinLabels, toggleProtein, type Protein,
 } from "@/lib/catering-order";
 import { useCateringOrder } from "./CateringOrderContext";
@@ -160,7 +160,7 @@ export function BuffetOrder() {
             ))}
           </ul>
         )}
-        <div className="mt-3 flex justify-between border-t border-border pt-3"><span className="font-semibold">Food subtotal</span><span data-testid="catering-cart-total" className="font-bold text-primary">{money(cartSubtotal(cart))}</span></div>
+        <div className="mt-3 flex justify-between border-t border-border pt-3"><span className="font-semibold">Food subtotal</span><span data-testid="catering-cart-total" className="font-bold text-primary">{money(foodSubtotal(cart))}</span></div>
         <p className="mt-2 text-xs text-muted-foreground">Delivery, staffed service and tax are not included. Chafing equipment and staffed service are not part of the package price.</p>
         <Button type="button" variant="outline" onClick={backToCategories} className="mt-4 h-auto min-h-11 w-full whitespace-normal py-3 sm:w-auto sm:px-6">
           <ArrowLeft className="h-4 w-4" aria-hidden />Continue Building Your Order

@@ -6,6 +6,7 @@ import { CateringPlanner } from "./CateringPlanner";
 import { BoxedMealsOrder } from "./BoxedMealsOrder";
 import { BuffetOrder } from "./BuffetOrder";
 import { TraysOrder } from "./TraysOrder";
+import { CateringExtras } from "./CateringExtras";
 
 export function CateringStyles() {
   return (
@@ -53,6 +54,7 @@ function CateringStylesInner() {
         <BoxedMealsOrder />
         <BuffetOrder />
         <TraysOrder />
+        <CateringExtras />
       </div>
     </section>
   );
