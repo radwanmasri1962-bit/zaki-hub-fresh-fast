@@ -7,7 +7,7 @@ import { useCateringOrder } from "./CateringOrderContext";
 
 const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-function QuantityControl({ name, value, onChange }: { name: string; value: number; onChange: (n: number) => void }) {
+export function QuantityControl({ name, value, onChange }: { name: string; value: number; onChange: (n: number) => void }) {
   const [draft, setDraft] = useState(String(value));
   useEffect(() => setDraft(String(value)), [value]);
   const commit = () => { const n = Number(draft) || 0; setDraft(String(n)); onChange(n); };

@@ -44,7 +44,7 @@ export function initialCateringOrder(style: CateringStyleId): CateringOrder {
 export type CartSection = "boxed-meals" | "buffet-packages" | "full-trays" | "half-trays" | "desserts" | "beverages" | "services";
 
 export type CartProduct = { id: string; section: CartSection; name: string; unitPrice: number; vegetarian: boolean };
-export type CartLine = CartProduct & { quantity: number; proteins?: string[]; dietaryNotes?: string[] };
+export type CartLine = CartProduct & { quantity: number; proteins?: string[]; dietaryNotes?: string[]; traySize?: "full" | "half"; servingSize?: number; servingUnit?: string };
 export type CateringCart = Record<string, CartLine>;
 
 export const CATERING_MAX_QUANTITY = 5000;
@@ -54,7 +54,7 @@ export function clampQuantity(n: number) {
   return Math.min(CATERING_MAX_QUANTITY, Math.max(0, whole(n)));
 }
 
-export function setCartQuantity(cart: CateringCart, product: CartProduct, quantity: number, extra?: Pick<CartLine, "proteins" | "dietaryNotes">): CateringCart {
+export function setCartQuantity(cart: CateringCart, product: CartProduct, quantity: number, extra?: Pick<CartLine, "proteins" | "dietaryNotes" | "traySize" | "servingSize" | "servingUnit">): CateringCart {
   const q = clampQuantity(quantity);
   const next = { ...cart };
   if (q === 0) delete next[product.id];
@@ -132,3 +132,34 @@ export function buffetDietaryNotes(order: Pick<CateringOrder, "vegetarian" | "ve
 
 /* ---------- Trays (future block): full serves 10, half serves 5, half = 60% of full ---------- */
 export const halfTrayPrice = (fullTrayPrice: number) => Math.round(fullTrayPrice * 0.6 * 100) / 100;
+
+export type TraySize = "full" | "half";
+export type TrayPricing = { id: string; name: string; fullPrice: number; fullYield: number; vegetarian: boolean; unit: "servings" | "pieces" };
+
+/** Half tray yields half of a full tray. */
+export const trayYield = (p: Pick<TrayPricing, "fullYield">, size: TraySize) => (size === "full" ? p.fullYield : p.fullYield / 2);
+export const trayPrice = (p: Pick<TrayPricing, "fullPrice">, size: TraySize) => (size === "full" ? p.fullPrice : halfTrayPrice(p.fullPrice));
+export const trayLineId = (productId: string, size: TraySize) => `${productId}--${size}`;
+
+export function trayCartProduct(p: TrayPricing, size: TraySize): CartProduct & { traySize: TraySize; servingSize: number; servingUnit: string } {
+  return {
+    id: trayLineId(p.id, size), section: size === "full" ? "full-trays" : "half-trays",
+    name: `${p.name} (${size === "full" ? "Full" : "Half"} Tray)`, unitPrice: trayPrice(p, size), vegetarian: p.vegetarian,
+    traySize: size, servingSize: trayYield(p, size), servingUnit: p.unit,
+  };
+}
+
+/** Fewest trays covering the target servings: full trays, then one half tray if the remainder fits in it. */
+export function recommendTrays(servingsNeeded: number, fullYield: number) {
+  const need = Math.max(0, whole(servingsNeeded));
+  let full = Math.floor(need / fullYield);
+  const rest = need - full * fullYield;
+  let half = 0;
+  if (rest > 0 && rest <= fullYield / 2) half = 1;
+  else if (rest > 0) full += 1;
+  return { full, half };
+}
+
+export function trayServings(full: number, half: number, fullYield: number) {
+  return full * fullYield + half * (fullYield / 2);
+}

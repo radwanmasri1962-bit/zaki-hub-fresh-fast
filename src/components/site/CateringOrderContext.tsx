@@ -10,7 +10,7 @@ type Ctx = {
   openPlanner: (style: CateringStyleId) => void;
   update: (patch: Partial<CateringOrder>) => void;
   cart: CateringCart;
-  setQuantity: (product: CartProduct, quantity: number, extra?: Pick<CartLine, "proteins" | "dietaryNotes">) => void;
+  setQuantity: (product: CartProduct, quantity: number, extra?: Pick<CartLine, "proteins" | "dietaryNotes" | "traySize" | "servingSize" | "servingUnit">) => void;
   removeLine: (id: string) => void;
   activeSection: CateringStyleId | null;
   openSection: (style: CateringStyleId) => void;

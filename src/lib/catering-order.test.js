@@ -109,3 +109,24 @@ test("Vegetarian guests without falafel get a recommendation; vegan always needs
 test("Half trays cost 60% of the full tray price", () => {
   expect(halfTrayPrice(100)).toBe(60);
 });
+
+import { recommendTrays, trayCartProduct, trayPrice } from "./catering-order";
+
+test("Half tray costs 60% of the full tray", () => {
+  expect(halfTrayPrice(85)).toBe(51);
+  expect(halfTrayPrice(65)).toBe(39);
+  expect(halfTrayPrice(20)).toBe(12);
+});
+
+test("25 servings recommends two full trays and one half tray", () => {
+  expect(recommendTrays(25, 10)).toEqual({ full: 2, half: 1 });
+  expect(recommendTrays(27, 10)).toEqual({ full: 3, half: 0 });
+});
+
+test("Full and half trays of the same product are separate cart lines", () => {
+  const p = { id: "tray-x", name: "X", fullPrice: 85, fullYield: 10, vegetarian: false, unit: "servings" };
+  const f = trayCartProduct(p, "full"), h = trayCartProduct(p, "half");
+  expect(f.id).not.toBe(h.id);
+  expect(h.servingSize).toBe(5);
+  expect(trayPrice(p, "half")).toBe(51);
+});

@@ -69,8 +69,7 @@ export function CateringPlanner() {
       </fieldset>
 
       <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-        <Button type="button" disabled={order.style === "build-your-own-trays"} onClick={() => openSection(order.style)} data-catering-continue={order.style} className="h-auto min-h-11 px-6 py-3 disabled:opacity-100">{continueLabels[order.style]}</Button>
-        {order.style === "build-your-own-trays" && <p className="text-sm text-muted-foreground">Ordering for this style opens soon.</p>}
+        <Button type="button" onClick={() => openSection(order.style)} data-catering-continue={order.style} className="h-auto min-h-11 px-6 py-3 disabled:opacity-100">{continueLabels[order.style]}</Button>
       </div>
     </section>
   );
