@@ -1,4 +1,5 @@
 # Stage one update
+- [x] Replace the homepage poster carousel with display-only Uber Eats/DoorDash marks and the $26.00 Chicken Kebab Plate Worthington offer; verified desktop/mobile, 100 tests pass, not published
 - [x] Catering planner: delivery/pickup, address, event date/time/type, service options (Subject to Confirmation), editable delivery matrix + zone minimums; food ordering gated on planner
 - [x] Catering: Verify Address button (Google Maps geocode + driving route from Budd Dairy), fee recalculates on guest changes
 - [x] Catering: staged ordering journey (Event → Food → Extras → Service → Special Requests → Review), shared live summary, beverage dropdown, /catering/inquiry page, hero button active
