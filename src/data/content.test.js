@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { signatureItems, menu } from "./menu";
-import { deliveryPartners, chickenKebabPromotion } from "./promotions";
+import { signatureItems, menu, featuredBowls } from "./menu";
+import { menuItemAnchor } from "../lib/menu-anchors";
 import { locations, buddDairyHours, worthingtonHours, contact, locationOrderingUrl, worthingtonOrderingUrl } from "./locations";
 import { cateringMenuPdf, cateringMenuPdfAvailable, cateringStyles, cateringContacts, cateringMinimumGuests } from "./catering";
 
@@ -207,17 +207,11 @@ test("Drinks lists only Soft Drink and Bottled Water at $3.00", () => {
   expect(drinks.items.map(i => [i.name, i.price])).toEqual([["Soft Drink", "$3.00"], ["Bottled Water", "$3.00"]]);
 });
 
-test("Delivery partner marks show Uber Eats and DoorDash without links until ordering is configured", () => {
-  expect(deliveryPartners.map(partner => partner.name)).toEqual(["Uber Eats", "DoorDash"]);
-  expect(deliveryPartners.every(partner => partner.url === null)).toBe(true);
-});
-
-test("Chicken Kebab Plate is a $26.00 limited-time offer at Worthington only", () => {
-  expect(chickenKebabPromotion).toMatchObject({
-    label: "Limited Time Offer",
-    price: "$26.00",
-    locationNote: "Exclusively available at our Worthington location.",
-  });
+test("Featured posters link to the three confirmed bowls in the requested starting order", () => {
+  expect(featuredBowls.map(bowl => bowl.name)).toEqual(["Lamb Chops Bowl", "Salmon Bowl", "Kofta Kebab Bowl"]);
+  const bowls = menu.find(category => category.id === "bowls").items;
+  expect(featuredBowls.map(feature => bowls.find(bowl => bowl.name === feature.name)?.variants?.[0]?.price)).toEqual(["$30.00", "$24.00", "$26.00"]);
+  expect(featuredBowls.map(feature => menuItemAnchor(feature.name))).toEqual(["dish-lamb-chops-bowl", "dish-salmon-bowl", "dish-kofta-kebab-bowl"]);
 });
 
 for (const [name, price] of [["Kofta Kebab", "+$17.00"]]) {

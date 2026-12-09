@@ -170,42 +170,22 @@
   article[id^="dish-"] { scroll-margin-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 
-/* Homepage delivery partner marks: official brand artwork, links configured separately. */
-.delivery-partner-logo { height: 1.75rem; width: auto; transition: transform 260ms ease, opacity 260ms ease; }
-.delivery-partner-link { display: block; }
-.delivery-partner-logo:hover, .delivery-partner-link:hover .delivery-partner-logo { transform: translateY(-2px) scale(1.03); }
+/* A stable stage keeps the whole fan inside the viewport without moving the heading. */
+.featured-stack { position: relative; width: min(100%, 1160px); padding-block: 28px; touch-action: pan-y; }
+.featured-stack::before { content: ""; display: block; width: min(76%, 460px); margin-inline: auto; aspect-ratio: 1; }
+.featured-poster { position: absolute; top: 28px; left: 50%; width: min(76%, 460px); height: auto; aspect-ratio: 1; padding: 0; border-radius: 8px; background: var(--card); box-shadow: var(--shadow-lift); transition: transform 600ms cubic-bezier(.4, 0, .2, 1), z-index 600ms linear; }
+.featured-poster:hover { background: var(--card); }
+.featured-poster[data-position="0"] { z-index: 3; transform: translateX(-50%); }
+.featured-poster[data-position="1"] { z-index: 1; transform: translateX(-36%) rotate(2deg) scale(.93); }
+.featured-poster[data-position="2"] { z-index: 2; transform: translateX(-64%) rotate(-2deg) scale(.93); }
+.featured-poster:focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; }
+.featured-playback { position: absolute; right: 0; top: 0; z-index: 4; }
 @media (min-width: 768px) {
-  .delivery-partner-logo { height: 2.25rem; }
-}
-
-/* Chicken Kebab Plate promotion: supplied artwork at the Our Locations width. */
-.kebab-promo-image { width: 100%; height: auto; border-radius: 1.25rem; box-shadow: 0 18px 44px -26px oklch(0.383 0.077 55 / 45%); }
-
-/* Gentle fade-in the first time a new homepage section scrolls into view. */
-.scroll-reveal { transition: opacity 700ms ease, transform 700ms cubic-bezier(.2, .7, .2, 1); }
-.scroll-reveal-hidden { opacity: 0; transform: translateY(14px); }
-.scroll-reveal-shown { opacity: 1; transform: none; }
-
-/* Animated gold accent on the limited-time line. */
-.gold-shimmer { color: var(--gold); }
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .gold-shimmer {
-    background-image: linear-gradient(100deg, var(--gold) 0%, color-mix(in oklab, var(--gold) 40%, var(--cream)) 45%, var(--gold) 62%);
-    background-size: 220% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: gold-shimmer 4.5s ease-in-out infinite;
-  }
-}
-@keyframes gold-shimmer { from { background-position: 130% 0; } to { background-position: -30% 0; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-reveal { transition: none; }
-  .scroll-reveal-hidden { opacity: 1; transform: none; }
-  .gold-shimmer { animation: none; background-position: 50% 0; }
-  .delivery-partner-logo { transition: none; }
-  .delivery-partner-logo:hover, .delivery-partner-link:hover .delivery-partner-logo { transform: none; }
+  .featured-stack { padding-block: 36px; }
+  .featured-stack::before { width: min(40%, 460px); }
+  .featured-poster { top: 36px; width: min(40%, 460px); }
+  .featured-poster[data-position="1"] { transform: translateX(20%) rotate(6deg) scale(.93); }
+  .featured-poster[data-position="2"] { transform: translateX(-120%) rotate(-6deg) scale(.93); }
 }
 
 .catering-hero-copy { padding: 2.5rem 1.5rem; max-width: 34rem; }
