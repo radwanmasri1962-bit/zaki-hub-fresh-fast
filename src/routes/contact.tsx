@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Mail, MapPin, Instagram, Facebook } from "lucide-react";
 import { locations, contact, mapsUrl } from "@/data/locations";
+import { cateringVisible } from "@/lib/launch-flags";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -64,7 +65,7 @@ function ContactPage() {
         </a>
       </div>
 
-      <div className="mt-12 rounded-2xl bg-primary p-8 text-primary-foreground">
+      {cateringVisible() ? <div className="mt-12 rounded-2xl bg-primary p-8 text-primary-foreground">
         <h2 className="text-2xl font-bold">Planning an event?</h2>
         <p className="mt-2 text-primary-foreground/85">
           Send us the details and we'll put together a quote for catering or a food truck.
@@ -75,7 +76,7 @@ function ContactPage() {
         >
           Request a Quote
         </Link>
-      </div>
+      </div> : null}
     </section>
   );
 }

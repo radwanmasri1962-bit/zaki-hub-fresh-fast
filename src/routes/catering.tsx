@@ -1,4 +1,5 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { CATERING_PUBLIC, cateringVisible } from "@/lib/launch-flags";
 import { Phone } from "lucide-react";
 import foodTruckImage from "@/assets/zaki-food-truck-event.png.asset.json";
 import { CateringHero } from "@/components/site/CateringHero";
@@ -8,8 +9,13 @@ import { Button } from "@/components/ui/button";
 import { cateringTeamPhoneHref } from "@/data/catering";
 
 export const Route = createFileRoute("/catering")({
+  // Pre-launch gate: hidden on the published site until CATERING_PUBLIC is true.
+  beforeLoad: () => {
+    if (!cateringVisible()) throw notFound();
+  },
   head: () => ({
     meta: [
+      ...(CATERING_PUBLIC ? [] : [{ name: "robots", content: "noindex, nofollow" }]),
       { title: "Catering | Zaki Mediterranean Grill, Columbus OH" },
       {
         name: "description",

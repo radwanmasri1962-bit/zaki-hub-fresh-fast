@@ -30,3 +30,4 @@
 - Drinks & Extras use cart sections beverages/extras (one line per beverage from beverageOptions) and are excluded from food subtotals via foodSubtotal so they never count toward the food minimum.
 - Delivery pricing (dispatch address, zone fees, food minimums, service charges) lives only in src/lib/catering-delivery.ts; deliveryQuote returns no fee without a verified driving distance and address edits clear the stored distance, so fees are never invented.
 - Delivery address verification runs only on an explicit Verify Address press (owner's choice to limit Google Maps cost); no live autocomplete, and the button stays disabled once verified until the address changes.
+- Catering pre-launch gate: CATERING_PUBLIC in src/lib/launch-flags.ts hides Catering links and returns 404 + noindex on public hosts while previews keep full access; flip it to true (and drop the robots.txt Disallow) to launch, so the feature is preserved untouched.

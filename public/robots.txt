@@ -1,14 +1,19 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /catering
 
 User-agent: Bingbot
 Allow: /
+Disallow: /catering
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /catering
 
 User-agent: facebookexternalhit
 Allow: /
+Disallow: /catering
 
 User-agent: *
 Allow: /
+Disallow: /catering

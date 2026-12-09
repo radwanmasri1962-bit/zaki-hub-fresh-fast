@@ -1,4 +1,5 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { CATERING_PUBLIC, cateringVisible } from "@/lib/launch-flags";
 import { ArrowLeft } from "lucide-react";
 import { InquiryForm } from "@/components/site/InquiryForm";
 
@@ -8,8 +9,13 @@ const description = "Request a custom catering quote or book the Zaki food truck
 export const Route = createFileRoute("/catering_/inquiry")({
   validateSearch: (search: Record<string, unknown>): { type?: "food-truck" } =>
     search["type"] === "food-truck" ? { type: "food-truck" } : {},
+  // Pre-launch gate: hidden on the published site until CATERING_PUBLIC is true.
+  beforeLoad: () => {
+    if (!cateringVisible()) throw notFound();
+  },
   head: () => ({
     meta: [
+      ...(CATERING_PUBLIC ? [] : [{ name: "robots", content: "noindex, nofollow" }]),
       { title },
       { name: "description", content: description },
       { property: "og:title", content: title },

@@ -4,6 +4,7 @@ import logo from "@/assets/zaki-logo.png.asset.json";
 import jaraLogo from "@/assets/jara-logo-dark.png.asset.json";
 import sffLogo from "@/assets/streetfood-finder-logo.png.asset.json";
 import { locations, contact } from "@/data/locations";
+import { cateringVisible } from "@/lib/launch-flags";
 
 const links = [
  { to: "/menu", label: "Menu" }, { to: "/locations", label: "Locations" },
@@ -71,7 +72,7 @@ export function Footer() {
         <nav>
           <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Explore</h3>
           <ul className="mt-4 space-y-3">
-            {links.map((l) => (
+            {links.filter(l => l.to !== "/catering" || cateringVisible()).map((l) => (
               <li key={l.label}>
                 <Link to={l.to} className="text-sm text-deep-foreground/85 hover:text-gold">
                   {l.label}
