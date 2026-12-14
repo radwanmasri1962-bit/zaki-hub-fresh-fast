@@ -1,4 +1,5 @@
 # Stage one update
+- [x] Restore Catering public access, all existing Catering links and search-engine eligibility without changing page content.
 - [x] Catering planner: delivery/pickup, address, event date/time/type, service options (Subject to Confirmation), editable delivery matrix + zone minimums; food ordering gated on planner
 - [x] Catering: Verify Address button (Google Maps geocode + driving route from Budd Dairy), fee recalculates on guest changes
 - [x] Catering: staged ordering journey (Event → Food → Extras → Service → Special Requests → Review), shared live summary, beverage dropdown, /catering/inquiry page, hero button active

@@ -7,7 +7,7 @@ import { getRequest } from "@tanstack/react-start/server";
  * "page not found", noindex) but stays fully usable in Lovable previews.
  * Set to true and publish to launch Catering.
  */
-export const CATERING_PUBLIC = false;
+export const CATERING_PUBLIC = true;
 
 const PREVIEW_SUFFIX = /\.(lovable\.app|gpt-eng\.com|gptengineer\.run)$/;
 

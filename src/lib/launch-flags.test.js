@@ -1,8 +1,11 @@
 import { expect, test } from "bun:test";
-import { CATERING_PUBLIC, isPreviewHostname } from "./launch-flags";
+import { CATERING_PUBLIC, cateringVisible, isPreviewHostname } from "./launch-flags";
 
-test("catering stays hidden on the public site until launch", () => {
-  expect(CATERING_PUBLIC).toBe(false);
+test("catering is publicly accessible after launch", () => {
+  expect(CATERING_PUBLIC).toBe(true);
+  expect(cateringVisible()).toBe(true);
+});
+test("public hosts are not mistaken for Lovable previews", () => {
   for (const h of ["eatzakigrill.com", "www.eatzakigrill.com", "zaki-hub-fresh-fast.lovable.app", "evil-id-preview--x.example.com"]) expect(isPreviewHostname(h)).toBe(false);
 });
 test("catering stays reachable in Lovable previews", () => {
