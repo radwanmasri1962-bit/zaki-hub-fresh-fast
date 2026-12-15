@@ -4,22 +4,22 @@ import { join } from "node:path";
 import { signatureItems, menu, featuredBowls } from "./menu";
 import { menuItemAnchor } from "../lib/menu-anchors";
 import { locations, buddDairyHours, worthingtonHours, contact, locationOrderingUrl, worthingtonOrderingUrl } from "./locations";
-import { cateringMenuPdf, cateringMenuPdfAvailable, cateringStyles, cateringContacts, cateringMinimumGuests } from "./catering";
+import { BUFFET_PACKAGES_ACTIVE, cateringMenuPdf, cateringMenuPdfAvailable, cateringStyles, cateringContacts, cateringMinimumGuests } from "./catering";
 
 test("Outdated Catering PDF is not offered until a corrected version is supplied", () => {
   expect(cateringMenuPdfAvailable).toBe(false);
 });
 
-test("Individual boxed catering meals cost $15 per person", () => {
-  expect(cateringStyles.find(style => style.id === "boxed-meals")).toMatchObject({ price: 15, startingAt: false, unit: "person" });
+test("Catering offers exactly two styles: Individual Meals from $13 per person and Build Your Own Spread", () => {
+  expect(cateringStyles.map((s) => [s.id, s.title, s.priceLine])).toEqual([
+    ["boxed-meals", "Individual Meals", "From $13 per person."],
+    ["build-your-own-trays", "Build Your Own Spread", "Full & Half Trays."],
+  ]);
 });
 
-test("Catering buffet packages start at $15.50 per person", () => {
-  expect(cateringStyles.find(style => style.id === "buffet-packages")).toMatchObject({ price: 15.5, startingAt: true, unit: "person" });
-});
-
-test("Build your own catering trays start at $12 per tray", () => {
-  expect(cateringStyles.find(style => style.id === "build-your-own-trays")).toMatchObject({ price: 12, startingAt: true, unit: "tray" });
+test("Buffet packages are retired from the customer-facing catering page", () => {
+  expect(BUFFET_PACKAGES_ACTIVE).toBe(false);
+  expect(JSON.stringify(cateringStyles)).not.toMatch(/buffet|package/i);
 });
 
 test("Catering requires a minimum order of 10 guests", () => {
@@ -245,7 +245,7 @@ test("Six boxed meals at $15 each; only veg platter and falafel box are vegetari
 });
 
 import { buffetPackages } from "./catering";
-test("Buffet packages: Classic $15.50 (1 protein), Signature $18.50 (2), Feast $19.50 (3)", () => {
+test("Retired buffet package data is preserved: Classic $15.50 (1 protein), Signature $18.50 (2), Feast $19.50 (3)", () => {
   expect(buffetPackages.map((p) => [p.name, p.unitPrice, p.proteinCount])).toEqual([
     ["Classic Zaki Package", 15.5, 1], ["Signature Zaki Package", 18.5, 2], ["Zaki Feast Package", 19.5, 3],
   ]);

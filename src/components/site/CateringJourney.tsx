@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { AlertCircle, ArrowLeft, ArrowRight, Check, ChevronUp, Flame, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cateringStyles, warmingKit } from "@/data/catering";
+import { BUFFET_PACKAGES_ACTIVE, cateringStyles, warmingKit } from "@/data/catering";
 import { locations } from "@/data/locations";
 import { eventTypes, serviceOptions } from "@/lib/catering-delivery";
 import {
@@ -72,7 +72,7 @@ function FoodStage() {
   const { activeSection, openSection } = useCateringOrder();
   return (
     <>
-      <div role="tablist" aria-label="Catering category" className="grid grid-cols-3 gap-1 rounded-xl bg-primary/5 p-1">
+      <div role="tablist" aria-label="Catering category" className="grid grid-cols-2 gap-1 rounded-xl bg-primary/5 p-1">
         {cateringStyles.map((s) => (
           <button key={s.id} type="button" role="tab" aria-selected={activeSection === s.id} onClick={() => openSection(s.id)}
             className="min-h-11 rounded-lg px-2 py-2 text-xs font-semibold leading-tight text-primary transition-colors aria-selected:bg-primary aria-selected:text-primary-foreground sm:text-sm">
@@ -82,7 +82,7 @@ function FoodStage() {
       </div>
       <div className="mt-5">
         <BoxedMealsOrder />
-        <BuffetOrder />
+        {BUFFET_PACKAGES_ACTIVE && <BuffetOrder />}
         <TraysOrder />
       </div>
       <StageNav back="event" next="extras" nextLabel="Continue to Drinks & Extras"

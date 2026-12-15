@@ -1,27 +1,23 @@
 import boxedMealsImage from "@/assets/mediterranean-feast-meal-box-spread.png.asset.json";
-import buffetImage from "@/assets/mediterranean-catering-buffet-spread.png.asset.json";
 import traysImage from "@/assets/mediterranean-catering-feast-spread.png.asset.json";
 
 export const cateringMenuPdf = "/catering/zaki-catering-menu.pdf";
 export const cateringMenuPdfAvailable = false;
 export const cateringMinimumGuests = 10;
 
+/** Preset buffet packages are retired from the customer-facing page; their data and rules are kept, switched off here. */
+export const BUFFET_PACKAGES_ACTIVE = false;
+
 export const cateringStyles = [
   {
-    id: "boxed-meals", title: "Individual Boxed Meals", price: 15, startingAt: false, unit: "person",
-    description: "Individually packed and labeled. Mix and match your favorite bowls and wraps.",
+    id: "boxed-meals", title: "Individual Meals", priceLine: "From $13 per person.",
+    description: "Choose from our signature bowls, pita wraps and vegetarian options. Individually packed and labeled.",
     button: "Choose Your Meals", image: boxedMealsImage.url,
     alt: "Individually boxed Mediterranean meals spread.",
   },
   {
-    id: "buffet-packages", title: "Buffet Packages", price: 15.5, startingAt: true, unit: "person",
-    description: "Complete Mediterranean spreads with your choice of proteins and accompaniments.",
-    button: "Explore Packages", image: buffetImage.url,
-    alt: "Mediterranean catering buffet spread.",
-  },
-  {
-    id: "build-your-own-trays", title: "Build Your Own Trays", price: 12, startingAt: true, unit: "tray",
-    description: "Create your own Mediterranean spread. Mix and match full and half trays to suit your event.",
+    id: "build-your-own-trays", title: "Build Your Own Spread", priceLine: "Full & Half Trays.",
+    description: "Mix and match your favorite proteins, salads, sides, dips and desserts to create your perfect Mediterranean spread.",
     button: "Build Your Menu", image: traysImage.url,
     alt: "Mediterranean catering trays feast spread.",
   },

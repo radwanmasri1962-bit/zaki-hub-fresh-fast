@@ -1,4 +1,6 @@
 # Stage one update
+- [x] Catering Phase 01: new hero wording, two style cards (Individual Meals, Build Your Own Spread), buffet packages switched off for customers
+- [ ] Catering later phases (waiting on owner briefs): apply master-menu products/prices to ordering, combine meals and trays in one order, delivery/checkout updates
 - [x] Restore Catering public access, all existing Catering links and search-engine eligibility without changing page content.
 - [x] Catering planner: delivery/pickup, address, event date/time/type, service options (Subject to Confirmation), editable delivery matrix + zone minimums; food ordering gated on planner
 - [x] Catering: Verify Address button (Google Maps geocode + driving route from Budd Dairy), fee recalculates on guest changes

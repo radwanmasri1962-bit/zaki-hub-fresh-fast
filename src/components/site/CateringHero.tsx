@@ -11,10 +11,10 @@ export function CateringHero() {
           HALAL MEDITERRANEAN CATERING
         </p>
         <h1 className="mt-3 text-4xl font-bold leading-[1.1] xl:text-[32px] 2xl:text-[40px]">
-          Fresh. Fast.<br />Always Zaki.
+          Bring Zaki to Your Table.
         </h1>
         <p className="mt-4 text-sm leading-relaxed">
-          Boxed meals, buffet packages and build-your-own trays. Made fresh and delivered across Columbus.
+          Fresh Mediterranean catering for corporate lunches, private celebrations and special occasions.
         </p>
         <p className="mt-3 text-xs leading-relaxed">
           Minimum catering order: {cateringMinimumGuests} guests.
@@ -30,7 +30,7 @@ export function CateringHero() {
       </div>
       <img
         src={heroImage.url}
-        alt="Zaki Mediterranean catering feast with buffet trays, boxed chicken and gyro meals, a gyro wrap, pita and dips."
+        alt="Zaki Mediterranean catering feast with catering trays, boxed chicken and gyro meals, a gyro wrap, pita and dips."
         width={1920}
         height={640}
         className="block aspect-[3/1] h-auto w-full"

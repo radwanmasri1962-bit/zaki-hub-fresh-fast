@@ -18,21 +18,19 @@ function CateringStylesInner() {
     <section aria-labelledby="catering-menu-heading" className="bg-background px-4 py-8 md:px-6 md:py-12">
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
-          <p className="text-xs font-semibold uppercase text-gold">Your Event. Your Menu.</p>
-          <h2 id="catering-menu-heading" className="scroll-mt-24 mt-3 text-3xl font-bold text-primary md:text-4xl">Choose Your Catering Style</h2>
+          <p className="text-xs font-semibold uppercase text-gold">Choose Your Catering Style</p>
+          <h2 id="catering-menu-heading" className="scroll-mt-24 mt-3 text-3xl font-bold text-primary md:text-4xl">Your Event. Your Menu.</h2>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground md:text-lg">
-            Three ways to enjoy Zaki. Catering for gatherings of {cateringMinimumGuests} or more.
+            Two ways to enjoy Zaki. One delicious experience.
           </p>
         </div>
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
+        <div className="mx-auto mt-6 grid max-w-5xl gap-5 md:grid-cols-2">
           {cateringStyles.map((category) => (
             <article key={category.id} data-catering-style={category.id} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-food-surface">
               <img src={category.image} alt={category.alt} width={1448} height={1086} loading="lazy" className="aspect-[4/3] w-full object-contain" />
               <div className="flex flex-1 flex-col p-5 lg:p-6">
-                <h3 className="min-h-14 text-xl leading-7 text-primary">{category.title}</h3>
-                <p className="mt-2 font-semibold text-primary">
-                  {category.startingAt ? "From " : ""}${Number.isInteger(category.price) ? category.price : category.price.toFixed(2)} <span className="text-sm font-normal">per {category.unit}</span>
-                </p>
+                <h3 className="text-xl leading-7 text-primary">{category.title}</h3>
+                <p className="mt-2 font-semibold text-primary">{category.priceLine}</p>
                 <p className="mt-3 mb-6 text-sm leading-relaxed text-muted-foreground">{category.description}</p>
                 <Button type="button" data-catering-category={category.id} aria-controls="catering-order" aria-pressed={stage === "food" && activeSection === category.id} onClick={() => openSection(category.id)} className="mt-auto h-auto min-h-11 w-full whitespace-normal py-3">
                   {category.button}
