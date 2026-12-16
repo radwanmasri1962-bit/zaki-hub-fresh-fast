@@ -1,40 +1,20 @@
-import heroImage from "@/assets/catering-feast-white.png.asset.json";
-import { Button } from "@/components/ui/button";
-import { cateringMenuPdf, cateringMenuPdfAvailable, cateringMinimumGuests } from "@/data/catering";
+import heroImage from "@/assets/catering-mezze-feast-spread.jpg.asset.json";
 
 export function CateringHero() {
   return (
-    <section aria-label="Zaki Mediterranean catering" className="catering-hero relative bg-food-surface text-primary">
-      <div className="catering-hero-copy">
-        <span aria-hidden className="mb-4 block h-0.5 w-10 bg-gold" />
-        <p className="text-xs font-semibold uppercase leading-relaxed">
-          HALAL MEDITERRANEAN CATERING
-        </p>
-        <h1 className="mt-3 text-4xl font-bold leading-[1.1] xl:text-[32px] 2xl:text-[40px]">
-          Bring Zaki to Your Table.
-        </h1>
-        <p className="mt-4 text-sm leading-relaxed">
-          Fresh Mediterranean catering for corporate lunches, private celebrations and special occasions.
-        </p>
-        <p className="mt-3 text-xs leading-relaxed">
-          Minimum catering order: {cateringMinimumGuests} guests.
-        </p>
-        <div className="mt-5 flex flex-col items-start gap-2">
-          <Button asChild className="h-auto min-h-11 w-full whitespace-normal px-3 py-3 text-xs font-semibold">
-            <a href="#catering-order">BUILD YOUR CATERING ORDER</a>
-          </Button>
-          {cateringMenuPdfAvailable && <Button asChild variant="outline" className="h-auto min-h-11 w-full whitespace-normal border-primary bg-food-surface px-3 py-3 text-xs font-semibold text-primary">
-            <a href={cateringMenuPdf} download="zaki-catering-menu.pdf">DOWNLOAD CATERING MENU</a>
-          </Button>}
-        </div>
-      </div>
+    <section aria-label="Zaki Mediterranean catering" className="catering-hero">
       <img
         src={heroImage.url}
-        alt="Zaki Mediterranean catering feast with catering trays, boxed chicken and gyro meals, a gyro wrap, pita and dips."
-        width={1920}
-        height={640}
-        className="block aspect-[3/1] h-auto w-full"
+        alt="Mediterranean catering spread of hummus, spicy feta, tzatziki, stuffed grape leaves, falafel, rice, grilled chicken, gyro, salads and pita."
+        width={1842}
+        height={854}
+        fetchPriority="high"
+        className="catering-hero-image"
       />
+      <div aria-hidden className="catering-hero-scrim" />
+      <div className="catering-hero-copy">
+        <h1 className="catering-hero-title">Bring Zaki to Your Table.</h1>
+      </div>
     </section>
   );
 }

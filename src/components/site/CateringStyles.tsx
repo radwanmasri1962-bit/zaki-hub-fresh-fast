@@ -27,7 +27,7 @@ function CateringStylesInner() {
         <div className="mx-auto mt-6 grid max-w-5xl gap-5 md:grid-cols-2">
           {cateringStyles.map((category) => (
             <article key={category.id} data-catering-style={category.id} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-food-surface">
-              <img src={category.image} alt={category.alt} width={1448} height={1086} loading="lazy" className="aspect-[4/3] w-full object-contain" />
+              <img src={category.image} alt={category.alt} width={1920} height={1920} loading="lazy" className="aspect-square w-full object-cover" />
               <div className="flex flex-1 flex-col p-5 lg:p-6">
                 <h3 className="text-xl leading-7 text-primary">{category.title}</h3>
                 <p className="mt-2 font-semibold text-primary">{category.priceLine}</p>

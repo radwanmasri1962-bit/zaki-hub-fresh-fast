@@ -1,5 +1,5 @@
-import boxedMealsImage from "@/assets/mediterranean-feast-meal-box-spread.png.asset.json";
-import traysImage from "@/assets/mediterranean-catering-feast-spread.png.asset.json";
+import boxedMealsImage from "@/assets/catering-bowls-wraps.jpeg.asset.json";
+import traysImage from "@/assets/catering-trays.jpeg.asset.json";
 
 export const cateringMenuPdf = "/catering/zaki-catering-menu.pdf";
 export const cateringMenuPdfAvailable = false;
@@ -8,18 +8,21 @@ export const cateringMinimumGuests = 10;
 /** Preset buffet packages are retired from the customer-facing page; their data and rules are kept, switched off here. */
 export const BUFFET_PACKAGES_ACTIVE = false;
 
+/** Occasions + food-truck section is parked for later placement at the bottom of the Catering page. */
+export const CATERING_OCCASIONS_VISIBLE = false;
+
 export const cateringStyles = [
   {
     id: "boxed-meals", title: "Individual Meals", priceLine: "From $13 per person.",
     description: "Choose from our signature bowls, pita wraps and vegetarian options. Individually packed and labeled.",
     button: "Choose Your Meals", image: boxedMealsImage.url,
-    alt: "Individually boxed Mediterranean meals spread.",
+    alt: "Individually boxed Zaki bowls and pita wraps with a bag of Stacy's pita chips.",
   },
   {
     id: "build-your-own-trays", title: "Build Your Own Spread", priceLine: "Full & Half Trays.",
     description: "Mix and match your favorite proteins, salads, sides, dips and desserts to create your perfect Mediterranean spread.",
     button: "Build Your Menu", image: traysImage.url,
-    alt: "Mediterranean catering trays feast spread.",
+    alt: "Catering trays of dips, rice, stuffed grape leaves, pita, baklava, grilled chicken, gyro and falafel.",
   },
 ] as const;
 

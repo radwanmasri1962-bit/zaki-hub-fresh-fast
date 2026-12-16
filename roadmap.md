@@ -1,4 +1,5 @@
 # Stage one update
+- [x] Catering Phase 02: cinematic hero with headline only, occasions and food-truck sections parked, new square category photos; not published
 - [x] Catering Phase 01: new hero wording, two style cards (Individual Meals, Build Your Own Spread), buffet packages switched off for customers
 - [ ] Catering later phases (waiting on owner briefs): apply master-menu products/prices to ordering, combine meals and trays in one order, delivery/checkout updates
 - [x] Restore Catering public access, all existing Catering links and search-engine eligibility without changing page content.

@@ -188,13 +188,14 @@
   .featured-poster[data-position="2"] { transform: translateX(-120%) rotate(-6deg) scale(.93); }
 }
 
-.catering-hero-copy { padding: 2.5rem 1.5rem; max-width: 34rem; }
-@media (min-width: 1280px) {
-  .catering-hero-copy { position: absolute; inset: 0 auto 0 0; width: 25%; max-width: none; padding: 1rem 1.5rem; display: flex; flex-direction: column; justify-content: center; }
-}
-@media (min-width: 1536px) {
-  .catering-hero-copy { padding-inline: 2.5rem; }
-}
+/* Catering hero: edge-to-edge photograph with the headline over a left-side scrim only. */
+.catering-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--hero-shade); }
+.catering-hero-image { display: block; width: 100%; height: auto; min-height: 16rem; aspect-ratio: 1842 / 854; object-fit: cover; object-position: center; }
+.catering-hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--hero-shade) 82%, transparent), color-mix(in oklab, var(--hero-shade) 55%, transparent) 30%, transparent 62%); }
+.catering-hero-copy { position: absolute; inset: 0; display: flex; align-items: center; padding-inline: 1.25rem; }
+.catering-hero-title { max-width: 9ch; color: var(--primary-foreground); font-size: clamp(2rem, 5.2vw, 4.75rem); font-weight: 700; line-height: 1.04; text-wrap: balance; text-shadow: 0 2px 18px color-mix(in oklab, var(--hero-shade) 60%, transparent); }
+@media (min-width: 768px) { .catering-hero-copy { padding-inline: 3rem; } }
+@media (min-width: 1280px) { .catering-hero-copy { padding-inline: 5rem; } }
 
 /* Photography placeholder: designed slots awaiting real Zaki photography. */
 @utility photo-slot {
