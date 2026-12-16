@@ -77,8 +77,8 @@ export function quotationContent({ reference, createdAt, request: r, quote: q }:
   if (r.warmingKits > 0) rows.push({ item: `${warmingKit.name} - rack, water pan and fuel`, qty: String(r.warmingKits), unit: money(warmingKit.unitPrice), amount: money(q.equipment) });
 
   const summary: [string, string][] = [["Catering food subtotal", money(q.food)]];
+  if (q.serviceCharge > 0) summary.push([config.serviceCharge.label, money(q.serviceCharge)]);
   if (q.equipment > 0) summary.push([`Warming kits (${r.warmingKits})`, money(q.equipment)]);
-  if (q.gratuity > 0) summary.push([`Gratuity (${Math.round(config.gratuity.rate * 100)}%)`, money(q.gratuity)]);
   const d = q.delivery;
   if (d?.kind === "pickup") summary.push(["Pickup (no delivery fee)", money(0)]);
   if (d?.kind === "staffed") summary.push(["Staffed catering service", "Quoted separately"]);

@@ -6,10 +6,11 @@ import { deliveryFeeFor, type DeliveryFee } from "./catering-delivery";
 /** Commercial rules managed by Zaki. Change values here only; every screen, the quotation and the server read them. */
 export const cateringQuoteConfig = {
   maxGuests: 2000,
-  /** The only minimum. Food only: excludes delivery, gratuity, taxes, equipment and service charges. There is no minimum guest count and no advance-notice rule. */
+  /** The only minimum. Food only: excludes delivery, the service charge, taxes, equipment and service charges. There is no minimum guest count and no advance-notice rule. */
   minFoodSubtotal: 200,
   maxQuantity: 500,
-  gratuity: { rate: 0.18, aboveGuests: 10, basis: "food" as "food" | "food-and-equipment" },
+  /** Mandatory on every order that meets the food minimum, whatever the guest count or service. Food subtotal only: never delivery, kits, tax or other fees. */
+  serviceCharge: { rate: 0.18, label: "Catering Service Charge (18%)" },
   deposit: { rate: 0.5, aboveAmount: 300, basis: "estimated-total" as "estimated-total" | "food" },
   /** null = not verified yet: sales tax is shown as pending, never as zero and never guessed. */
   salesTaxRate: null as number | null,
@@ -186,7 +187,8 @@ export type Quote = {
   equipment: number;
   /** null until a service is chosen. */
   delivery: { kind: "pickup" } | { kind: "staffed" } | ({ kind: "delivery" } & DeliveryFee) | null;
-  gratuity: number;
+  /** Catering service charge on the food subtotal. */
+  serviceCharge: number;
   tax: number | null;
   estimatedTotal: number;
   /** A deposit is part of the order payment, never an extra charge. */
@@ -203,9 +205,9 @@ export function computeQuote(r: Pick<QuoteRequest, "cart" | "guests" | "service"
   const equipment = round2(Math.max(0, Math.floor(r.warmingKits) || 0) * warmingKit.unitPrice);
   const delivery: Quote["delivery"] = r.service === "pickup" ? { kind: "pickup" } : r.service === "staffed" ? { kind: "staffed" } : r.service === "delivery" ? { kind: "delivery", ...deliveryFeeFor(miles) } : null;
   const deliveryFee = delivery?.kind === "delivery" && delivery.status === "quoted" ? delivery.fee : 0;
-  const gratuity = r.guests > c.gratuity.aboveGuests ? round2((c.gratuity.basis === "food" ? food : food + equipment) * c.gratuity.rate) : 0;
+  const serviceCharge = food >= c.minFoodSubtotal ? round2(food * c.serviceCharge.rate) : 0;
   const tax = c.salesTaxRate == null ? null : round2((food + equipment) * c.salesTaxRate);
-  const estimatedTotal = round2(food + equipment + deliveryFee + gratuity + (tax ?? 0));
+  const estimatedTotal = round2(food + equipment + deliveryFee + serviceCharge + (tax ?? 0));
   const depositBase = c.deposit.basis === "food" ? food : estimatedTotal;
   const deposit = depositBase > c.deposit.aboveAmount ? round2(depositBase * c.deposit.rate) : null;
   const pending: string[] = [];
@@ -213,7 +215,7 @@ export function computeQuote(r: Pick<QuoteRequest, "cart" | "guests" | "service"
   if (delivery?.kind === "delivery" && delivery.status === "custom") pending.push("Delivery beyond 20 miles: custom quotation");
   if (delivery?.kind === "staffed") pending.push("Staffed catering service: quoted separately");
   if (tax == null) pending.push("Applicable sales tax: confirmed by our catering team");
-  return { lines, food, equipment, delivery, gratuity, tax, estimatedTotal, deposit, pending };
+  return { lines, food, equipment, delivery, serviceCharge, tax, estimatedTotal, deposit, pending };
 }
 
 export function deliveryText(d: Quote["delivery"]): string {

@@ -155,6 +155,7 @@ function OrderSummary() {
         )}
         <dl className="mt-3 space-y-1.5 text-sm" aria-live="polite">
           <Row k="Food subtotal" v={money(q.food)} id="summary-food" />
+          {q.serviceCharge > 0 && <Row k={config.serviceCharge.label} v={money(q.serviceCharge)} id="summary-service-charge" />}
           {q.equipment > 0 && (
             <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-2">
               <dt>Warming kits × {request.warmingKits}</dt>
@@ -163,7 +164,6 @@ function OrderSummary() {
             </div>
           )}
           {q.delivery && <Row k={q.delivery.kind === "staffed" ? "Staffed service" : "Delivery"} v={deliveryText(q.delivery)} id="summary-delivery" />}
-          {q.gratuity > 0 && <Row k="Gratuity (18%)" v={money(q.gratuity)} id="summary-gratuity" />}
           {q.lines.length > 0 && <div className="border-t border-border pt-2"><Row k="Estimated total" v={money(q.estimatedTotal)} id="summary-total" strong /></div>}
           {q.deposit != null && <Row k="Deposit to confirm (50%)" v={money(q.deposit)} id="summary-deposit" />}
         </dl>

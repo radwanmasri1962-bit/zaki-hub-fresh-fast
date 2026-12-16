@@ -6,6 +6,7 @@
 - [x] Catering planner: delivery/pickup, address, event date/time/type, service options (Subject to Confirmation), editable delivery matrix + zone minimums; food ordering gated on planner
 - [x] Catering: Verify Address button (Google Maps geocode + driving route from Budd Dairy), fee recalculates on guest changes
 - [x] Catering: staged ordering journey (Event → Food → Extras → Service → Special Requests → Review), shared live summary, beverage dropdown, /catering/inquiry page, hero button active
+- [x] Catering Service Charge (18%) on the food subtotal for every order meeting the $200 minimum, replacing the guest-based gratuity; proposed, awaiting the owner's final approval before publishing
 - [ ] Catering emails: internal email to the catering inbox and customer copy, both with the quotation PDF attached; waiting on the owner setting up an email domain (interim: plain notification to the project owner)
 - [ ] Catering quotation: QR code and sales tax rate; waiting on the owner supplying them
 - [x] Catering: shared Drinks & Extras (soda, water, warming kit), included disposables, per-category and combined subtotals; Delivery & Service button prepared (disabled)

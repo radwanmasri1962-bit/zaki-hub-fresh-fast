@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { cateringProducts, veggiePlatterAppetizers } from "../data/catering";
 import { deliveryFeeFor } from "./catering-delivery";
 import {
-  computeQuote, emptyQuoteRequest, eventInstant, foodSubtotal, lineId, minimumShortfall, orderBlockers, quoteBlockers,
+  cateringQuoteConfig, computeQuote, emptyQuoteRequest, eventInstant, foodSubtotal, lineId, minimumShortfall, orderBlockers, quoteBlockers,
   quoteLines, quoteRequestSchema, resolveLine, setLineQuantity, shortfallMessage,
 } from "./catering-quote";
 
@@ -96,25 +96,35 @@ test("Delivery fees follow the approved distance table", () => {
 });
 
 test("Pickup has no delivery charge; unverified delivery stays pending and adds nothing", () => {
-  expect(computeQuote(valid(), null)).toMatchObject({ delivery: { kind: "pickup" }, estimatedTotal: 220 });
+  expect(computeQuote(valid(), null)).toMatchObject({ delivery: { kind: "pickup" }, food: 220, serviceCharge: 39.6, estimatedTotal: 259.6 });
   const d = computeQuote(valid({ service: "delivery" }), null);
-  expect(d.estimatedTotal).toBe(220);
+  expect(d.estimatedTotal).toBe(259.6);
   expect(d.pending).toContain("Delivery fee pending confirmation");
-  expect(computeQuote(valid({ service: "delivery" }), 7).estimatedTotal).toBe(265);
+  expect(computeQuote(valid({ service: "delivery" }), 7).estimatedTotal).toBe(304.6);
   expect(computeQuote(valid({ service: "staffed" }), 3).pending).toContain("Staffed catering service: quoted separately");
 });
 
-test("18% gratuity applies above 10 guests only, on the food subtotal", () => {
-  expect(computeQuote(valid({ guests: 10 }), null).gratuity).toBe(0);
+test("18% catering service charge applies to every order meeting the $200 food minimum, on the food subtotal only", () => {
+  const cart = { "tray-grilled-chicken:full": 2 };
+  for (const guests of [1, 6, 10, 250]) for (const service of ["pickup", "delivery", "staffed"]) expect(computeQuote(valid({ guests, service, cart }), 7).serviceCharge).toBe(39.6);
+  expect(computeQuote(valid({ cart, warmingKits: 4, service: "delivery" }), 18).serviceCharge).toBe(39.6); // kits and delivery are never charged on
+  expect(computeQuote(valid({ cart: { "tray-grilled-chicken:full": 1 } }), null).serviceCharge).toBe(0); // below the minimum no quotation is issued
+  expect(cateringQuoteConfig.serviceCharge.label).toBe("Catering Service Charge (18%)");
   const q = computeQuote(valid({ guests: 12, cart: { "tray-hummus:half": 1, "tray-baba-ganoush:half": 1, "tray-basmati-rice:half": 1, "tray-grape-leaves:half": 1, "tray-falafel:full": 1, "tray-zaki-salad:half": 1 } }), null);
   expect(q.food).toBe(246);
-  expect(q.gratuity).toBe(44.28);
+  expect(q.serviceCharge).toBe(44.28);
   expect(q.estimatedTotal).toBe(290.28);
 });
 
+test("Owner's example ZQ-261216-BYPT: $288.00 food for 5 guests on pickup totals $339.84", () => {
+  const q = computeQuote(valid({ guests: 5, service: "pickup", cart: { "zaki-chicken-bowl:each": 2, "falafel-bowl:each": 2, "tray-grilled-chicken:full": 1, "tray-lamb-gyro:full": 1 } }), null);
+  expect(q).toMatchObject({ food: 288, serviceCharge: 51.84, delivery: { kind: "pickup" }, estimatedTotal: 339.84, deposit: 169.92 });
+});
+
 test("50% deposit only when the order exceeds $300; sales tax is never guessed", () => {
-  expect(computeQuote(valid({ cart: { "tray-grilled-chicken:full": 2, "tray-falafel:full": 1 } }), null)).toMatchObject({ estimatedTotal: 300, deposit: null, tax: null });
-  expect(computeQuote(valid({ cart: { "tray-grilled-chicken:full": 2, "tray-falafel:full": 1 }, warmingKits: 1 }), null)).toMatchObject({ estimatedTotal: 315, deposit: 157.5 });
+  expect(computeQuote(valid({ cart: { "tray-grilled-chicken:full": 2, "tray-falafel:full": 1 } }), null)).toMatchObject({ estimatedTotal: 354, deposit: 177, tax: null });
+  expect(computeQuote(valid(), null)).toMatchObject({ estimatedTotal: 259.6, deposit: null });
+  expect(computeQuote(valid({ cart: { "tray-grilled-chicken:full": 2, "tray-falafel:full": 1 }, warmingKits: 1 }), null)).toMatchObject({ estimatedTotal: 369, deposit: 184.5 });
 });
 
 test("Same-day requests are accepted for future times; only past dates and times are refused", () => {

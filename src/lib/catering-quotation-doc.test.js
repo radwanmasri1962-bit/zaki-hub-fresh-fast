@@ -33,13 +33,13 @@ test("Quotation figures are the order summary's figures, and an unverified tax l
   const r = request({ guests: 12, service: "delivery", warmingKits: 2, address: { street: "1739 N High St", unit: "", city: "Columbus", state: "OH", zip: "43210" }, cart: { "tray-grilled-chicken:full": 2, "veggie-gyro:chips": 4 } });
   const q = computeQuote(r, 1.3);
   const c = content(r, 1.3);
-  expect(q).toMatchObject({ food: 280, equipment: 30, gratuity: 50.4, estimatedTotal: 395.4, deposit: 197.7 });
+  expect(q).toMatchObject({ food: 280, equipment: 30, serviceCharge: 50.4, estimatedTotal: 395.4, deposit: 197.7 });
   expect(c.rows).toEqual([
     { item: "Veggie Gyro - Wrap with Stacy's Pita Chips", qty: "4", unit: "$15.00", amount: "$60.00" },
     { item: "Grilled Chicken (serves 10)", qty: "2 full-size trays", unit: "$110.00", amount: "$220.00" },
     { item: "Disposable Warming Kit - rack, water pan and fuel", qty: "2", unit: "$15.00", amount: "$30.00" },
   ]);
-  expect(c.summary).toEqual([["Catering food subtotal", "$280.00"], ["Warming kits (2)", "$30.00"], ["Gratuity (18%)", "$50.40"], ["Delivery (1.3 mi)", "$35.00"], ["Sales tax", "To be confirmed"]]);
+  expect(c.summary).toEqual([["Catering food subtotal", "$280.00"], ["Catering Service Charge (18%)", "$50.40"], ["Warming kits (2)", "$30.00"], ["Delivery (1.3 mi)", "$35.00"], ["Sales tax", "To be confirmed"]]);
   expect([c.totalLabel, c.total, c.deposit]).toEqual(["ESTIMATED TOTAL", "$395.40", ["Deposit to confirm (50%)", "$197.70"]]);
 });
 
