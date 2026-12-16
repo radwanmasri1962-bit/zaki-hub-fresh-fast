@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { signatureItems, menu, featuredBowls } from "./menu";
 import { menuItemAnchor } from "../lib/menu-anchors";
 import { locations, buddDairyHours, worthingtonHours, contact, locationOrderingUrl, worthingtonOrderingUrl } from "./locations";
-import { BUFFET_PACKAGES_ACTIVE, cateringMenuPdf, cateringMenuPdfAvailable, cateringStyles, cateringContacts, cateringMinimumGuests } from "./catering";
+import { cateringMenuPdf, cateringMenuPdfAvailable, cateringStyles, cateringContacts, cateringMinimumGuests } from "./catering";
 
 test("Outdated Catering PDF is not offered until a corrected version is supplied", () => {
   expect(cateringMenuPdfAvailable).toBe(false);
@@ -18,7 +18,6 @@ test("Catering offers exactly two styles: Individual Meals from $13 per person a
 });
 
 test("Buffet packages are retired from the customer-facing catering page", () => {
-  expect(BUFFET_PACKAGES_ACTIVE).toBe(false);
   expect(JSON.stringify(cateringStyles)).not.toMatch(/buffet|package/i);
 });
 
@@ -235,18 +234,3 @@ for (const name of ["Chicken Shawarma", "Gyro the Hero", "Chicken Gyro", "Reveng
     expect(menu.find(c => c.id === "pita-wraps")?.items.find(i => i.name === name)?.variants?.[0]?.price).toBe("$13.00");
   });
 }
-
-import { boxedMeals } from "./catering";
-test("Six boxed meals at $15 each; only veg platter and falafel box are vegetarian, none vegan", () => {
-  expect(boxedMeals).toHaveLength(6);
-  expect(boxedMeals.every((m) => m.unitPrice === 15)).toBe(true);
-  expect(boxedMeals.filter((m) => m.vegetarian).map((m) => m.name)).toEqual(["Zaki Veg Platter", "Revenge of the Falafel Box"]);
-  expect(boxedMeals.some((m) => /vegan/i.test(m.label))).toBe(false);
-});
-
-import { buffetPackages } from "./catering";
-test("Retired buffet package data is preserved: Classic $15.50 (1 protein), Signature $18.50 (2), Feast $19.50 (3)", () => {
-  expect(buffetPackages.map((p) => [p.name, p.unitPrice, p.proteinCount])).toEqual([
-    ["Classic Zaki Package", 15.5, 1], ["Signature Zaki Package", 18.5, 2], ["Zaki Feast Package", 19.5, 3],
-  ]);
-});

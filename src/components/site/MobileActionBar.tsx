@@ -5,7 +5,7 @@ import { cateringVisible } from "@/lib/launch-flags";
 export function MobileActionBar() {
   const showCatering = cateringVisible();
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/98 backdrop-blur md:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/98 backdrop-blur md:hidden print:hidden">
       <div className={showCatering ? "grid grid-cols-3" : "grid grid-cols-2"}>
         <Link
           to="/order"

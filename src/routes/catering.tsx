@@ -4,6 +4,9 @@ import { Phone } from "lucide-react";
 import { CateringHero } from "@/components/site/CateringHero";
 import { CateringOccasions } from "@/components/site/CateringOccasions";
 import { CateringStyles } from "@/components/site/CateringStyles";
+import { CateringBuilder } from "@/components/site/CateringBuilder";
+import { CateringQuoteProvider, useCateringQuote } from "@/components/site/CateringQuoteContext";
+import { QuotationView } from "@/components/site/QuotationView";
 import { Button } from "@/components/ui/button";
 import { CATERING_OCCASIONS_VISIBLE, cateringTeamPhoneHref } from "@/data/catering";
 
@@ -41,10 +44,23 @@ export const Route = createFileRoute("/catering")({
 
 function CateringPage() {
   return (
+    <CateringQuoteProvider>
+      <CateringContent />
+    </CateringQuoteProvider>
+  );
+}
+
+/** Builder, quotation and confirmation share one page and one state, so Edit My Order never loses anything. */
+function CateringContent() {
+  const { view } = useCateringQuote();
+  if (view !== "build") return <QuotationView />;
+  return (
     <>
       <CateringHero />
 
       <CateringStyles />
+
+      <CateringBuilder />
 
       {CATERING_OCCASIONS_VISIBLE && <CateringOccasions />}
 

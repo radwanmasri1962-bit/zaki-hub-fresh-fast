@@ -5,9 +5,6 @@ export const cateringMenuPdf = "/catering/zaki-catering-menu.pdf";
 export const cateringMenuPdfAvailable = false;
 export const cateringMinimumGuests = 10;
 
-/** Preset buffet packages are retired from the customer-facing page; their data and rules are kept, switched off here. */
-export const BUFFET_PACKAGES_ACTIVE = false;
-
 /** Occasions + food-truck section is parked for later placement at the bottom of the Catering page. */
 export const CATERING_OCCASIONS_VISIBLE = false;
 
@@ -33,42 +30,6 @@ export const cateringContacts = [
 
 import chickenBowlImg from "@/assets/boxed-chicken-bowl.png.asset.json";
 import gyroBowlImg from "@/assets/boxed-gyro-bowl.png.asset.json";
-import vegPlatterImg from "@/assets/boxed-veg-platter.png.asset.json";
-import gyroHeroImg from "@/assets/boxed-gyro-hero.png.asset.json";
-import chickenWrapImg from "@/assets/boxed-chicken-wrap.png.asset.json";
-import falafelWrapImg from "@/assets/boxed-falafel-wrap.png.asset.json";
-
-export const boxedMealPrice = 15;
-
-const boxed = (id: string, name: string, description: string, label: "Halal" | "Vegetarian", image: string) => ({
-  id, section: "boxed-meals" as const, name, description, label, image,
-  unitPrice: boxedMealPrice, vegetarian: label === "Vegetarian",
-});
-
-export const boxedMeals = [
-  boxed("boxed-zaki-chicken-bowl", "Zaki Chicken Bowl", "Marinated grilled chicken, buttered basmati rice, fresh Zaki salad and house garlic sauce.", "Halal", chickenBowlImg.url),
-  boxed("boxed-lamb-gyro-bowl", "Lamb Gyro Bowl", "Thinly sliced lamb and beef gyro, buttered basmati rice, fresh Zaki salad and tzatziki.", "Halal", gyroBowlImg.url),
-  boxed("boxed-zaki-veg-platter", "Zaki Veg Platter", "House-made falafel, creamy hummus, fresh Zaki salad and warm pita triangles.", "Vegetarian", vegPlatterImg.url),
-  boxed("boxed-gyro-the-hero", "Gyro the Hero Box", "Lamb and beef gyro wrapped in Greek pita with tzatziki, served with Stacy's pita chips.", "Halal", gyroHeroImg.url),
-  boxed("boxed-zaki-chicken-wrap", "Zaki Chicken Wrap Box", "Marinated grilled chicken wrapped in Greek pita with house garlic sauce, served with Stacy's pita chips.", "Halal", chickenWrapImg.url),
-  boxed("boxed-revenge-of-the-falafel", "Revenge of the Falafel Box", "House-made falafel wrapped in Greek pita with house garlic sauce, served with Stacy's pita chips.", "Vegetarian", falafelWrapImg.url),
-];
-
-const buffetIncludesBase = ["Buttered basmati rice", "Zaki salad", "Warm pita bread", "Garlic sauce", "Tzatziki", "Disposable plates, cutlery, napkins and serving utensils"];
-const buffetIncludesPlus = ["Buttered basmati rice", "Zaki salad", "Hummus", "One individual bag of Stacy's pita chips per guest", "Stuffed grape leaves", "Warm pita bread", "Garlic sauce", "Tzatziki", "Disposable plates, cutlery, napkins and serving utensils"];
-
-import buffetClassicImg from "@/assets/buffet-classic.png.asset.json";
-import buffetSignatureImg from "@/assets/buffet-signature.png.asset.json";
-import buffetFeastImg from "@/assets/buffet-feast.png.asset.json";
-
-export const buffetPackages = [
-  { id: "buffet-classic", section: "buffet-packages" as const, name: "Classic Zaki Package", unitPrice: 15.5, vegetarian: false, proteinCount: 1 as const, proteinNote: "Choose one protein", includes: buffetIncludesBase, image: buffetClassicImg.url },
-  { id: "buffet-signature", section: "buffet-packages" as const, name: "Signature Zaki Package", unitPrice: 18.5, vegetarian: false, proteinCount: 2 as const, proteinNote: "Choose two proteins", includes: buffetIncludesPlus, image: buffetSignatureImg.url },
-  { id: "buffet-feast", section: "buffet-packages" as const, name: "Zaki Feast Package", unitPrice: 19.5, vegetarian: false, proteinCount: 3 as const, proteinNote: "Includes all three proteins", includes: buffetIncludesPlus, image: buffetFeastImg.url },
-];
-
-/* ---------- Build Your Own Trays: one pricing source (full price only; half = 60% derived) ---------- */
-import trayHummusImg from "@/assets/tray-creamy-hummus-tray-with-pita-chips.webp.asset.json";
 import trayFetaImg from "@/assets/tray-creamy-roasted-pepper-feta-dip.png.asset.json";
 import trayTzatzikiImg from "@/assets/tray-creamy-tzatziki-in-a-silver-tray.png.asset.json";
 import traySaladImg from "@/assets/tray-diced-tomato-cucumber-onion-salad-tray.webp.asset.json";
@@ -78,44 +39,90 @@ import trayRiceImg from "@/assets/tray-golden-rice-in-foil-catering-tray.webp.as
 import trayGyroImg from "@/assets/tray-gyro-meat-tray-with-tzatziki-cups.webp.asset.json";
 import trayBaklavaImg from "@/assets/tray-golden-baklava-tray-with-pistachios.png.asset.json";
 import trayChickenImg from "@/assets/tray-grilled-chicken-catering-pan-with-ranch-cups.png.asset.json";
-import trayPitaImg from "@/assets/tray-pita-tray-with-sauces-and-tongs.webp.asset.json";
+import { menu } from "./menu";
 
-export type TrayCategory = "proteins" | "dips" | "salads-sides" | "desserts";
-export const trayCategories: { id: TrayCategory; label: string }[] = [
-  { id: "proteins", label: "Protein Trays" },
-  { id: "dips", label: "Dips & Appetizers" },
-  { id: "salads-sides", label: "Salads & Sides" },
-  { id: "desserts", label: "Desserts" },
-];
+/* ---------- Approved master catering menu: the single source for every catering price ---------- */
+/** Approved restaurant-menu photograph for a dish, or null (a clean placeholder is shown). */
+const menuPhoto = (name: string) => menu.flatMap((c) => c.items).find((i) => i.name === name)?.image ?? null;
 
-export type TrayProduct = {
-  id: string; category: TrayCategory; name: string; description: string;
-  fullPrice: number; fullYield: number; unit: "servings" | "pieces";
-  labels: string[]; vegetarian: boolean;
-  /** null = not yet verified; vegan/gluten-free filters stay hidden until verified. */
-  vegan: boolean | null; glutenFree: boolean | null;
-  pricingPending: boolean; image: string | null;
+export type CateringStyleId = (typeof cateringStyles)[number]["id"];
+export type CateringGroupId = "bowls" | "wraps" | "proteins" | "salads-sides" | "dips" | "desserts";
+export type CateringOption = { id: string; label: string; price: number; portion: string };
+export type CateringProduct = {
+  id: string; group: CateringGroupId; name: string; description: string; labels: string[];
+  image: string | null; options: CateringOption[];
+  /** Required selections that do not change the price (Veggie Platter appetizers). */
+  choose?: { count: number; label: string; from: readonly string[] };
 };
 
-const tray = (p: Omit<TrayProduct, "vegan" | "glutenFree" | "pricingPending"> & Partial<Pick<TrayProduct, "vegan" | "pricingPending">>): TrayProduct =>
-  ({ vegan: null, glutenFree: null, pricingPending: false, ...p });
+export const cateringGroups: Record<CateringStyleId, { id: CateringGroupId; label: string; note: string }[]> = {
+  "boxed-meals": [
+    { id: "bowls", label: "Bowls & Platters", note: "All bowls include premium basmati rice and a side salad (lettuce, tomatoes, cucumber, red onions, banana peppers, cucumber pickles and house vinaigrette). Every meal is packed and labeled separately." },
+    { id: "wraps", label: "Pita Wraps", note: "All wraps come with lettuce, tomato, cucumber, peppers and onion. Individually wrapped and labeled. Pita chips are optional." },
+  ],
+  "build-your-own-trays": [
+    { id: "proteins", label: "Proteins", note: "Sauce included. Full trays serve 10 guests, half trays serve 5." },
+    { id: "salads-sides", label: "Salads & Sides", note: "Full trays serve 10 guests, half trays serve 5." },
+    { id: "dips", label: "Dips & Appetizers", note: "All four dips include warm pita bread at no additional charge." },
+    { id: "desserts", label: "Desserts", note: "" },
+  ],
+};
 
-export const trayProducts: TrayProduct[] = [
-  tray({ id: "tray-grilled-chicken", category: "proteins", name: "Grilled Chicken Tray", description: "Marinated grilled chicken served with house garlic sauce.", fullPrice: 85, fullYield: 10, unit: "servings", labels: ["Halal"], vegetarian: false, vegan: false, image: trayChickenImg.url }),
-  tray({ id: "tray-lamb-gyro", category: "proteins", name: "Lamb Gyro Tray", description: "Thinly sliced lamb and beef gyro served with tzatziki.", fullPrice: 85, fullYield: 10, unit: "servings", labels: ["Halal"], vegetarian: false, vegan: false, image: trayGyroImg.url }),
-  tray({ id: "tray-falafel", category: "proteins", name: "Falafel Tray", description: "House-made falafel served with garlic sauce.", fullPrice: 65, fullYield: 40, unit: "pieces", labels: ["Vegetarian"], vegetarian: true, vegan: false, image: trayFalafelImg.url }),
-  tray({ id: "tray-hummus-pita-chips", category: "dips", name: "Hummus & Pita Chips", description: "Creamy hummus served with individual bags of Stacy's pita chips.", fullPrice: 35, fullYield: 10, unit: "servings", labels: ["Vegetarian"], vegetarian: true, image: trayHummusImg.url }),
-  tray({ id: "tray-tzatziki", category: "dips", name: "Tzatziki Tray", description: "Creamy yogurt and cucumber dip with herbs.", fullPrice: 45, fullYield: 10, unit: "servings", labels: ["Vegetarian", "Contains dairy"], vegetarian: true, vegan: false, image: trayTzatzikiImg.url }),
-  tray({ id: "tray-spicy-feta", category: "dips", name: "Spicy Feta Tray", description: "Creamy roasted pepper and feta cheese dip.", fullPrice: 55, fullYield: 10, unit: "servings", labels: ["Vegetarian", "Contains dairy"], vegetarian: true, vegan: false, image: trayFetaImg.url }),
-  tray({ id: "tray-grape-leaves", category: "dips", name: "Stuffed Grape Leaves", description: "Mediterranean stuffed grape leaves.", fullPrice: 35, fullYield: 40, unit: "pieces", labels: ["Vegetarian"], vegetarian: true, image: trayGrapeLeavesImg.url }),
-  tray({ id: "tray-zaki-salad", category: "salads-sides", name: "Zaki Salad", description: "Fresh diced tomatoes, cucumber and onion tossed in house dressing.", fullPrice: 30, fullYield: 10, unit: "servings", labels: ["Vegetarian"], vegetarian: true, image: traySaladImg.url }),
-  tray({ id: "tray-basmati-rice", category: "salads-sides", name: "Buttered Basmati Rice", description: "Buttered basmati rice.", fullPrice: 30, fullYield: 10, unit: "servings", labels: ["Vegetarian", "Contains dairy"], vegetarian: true, vegan: false, image: trayRiceImg.url }),
-  tray({ id: "tray-pita-sauces", category: "salads-sides", name: "Pita & Sauces", description: "Warm pita triangles, garlic sauce and tzatziki.", fullPrice: 20, fullYield: 10, unit: "servings", labels: ["Vegetarian"], vegetarian: true, vegan: false, image: trayPitaImg.url }),
-  tray({ id: "tray-walnut-baklava", category: "desserts", name: "Walnut Baklava", description: "Traditional layered phyllo pastry with walnuts.", fullPrice: 45, fullYield: 20, unit: "pieces", labels: ["Vegetarian", "Contains walnuts"], vegetarian: true, image: trayBaklavaImg.url }),
+/** Appetizers a customer may choose two of for the Veggie Platter. */
+export const veggiePlatterAppetizers = ["Hummus", "Baba Ganoush", "Tzatziki", "Spicy Feta", "Stuffed Grape Leaves"] as const;
+
+const meal = (id: string, name: string, price: number, description: string, labels: string[], image: string | null): CateringProduct =>
+  ({ id, group: "bowls", name, description, labels, image, options: [{ id: "each", label: "Individually boxed", price, portion: "1 meal" }] });
+
+const wrap = (id: string, name: string, description: string, labels: string[]): CateringProduct => ({
+  id, group: "wraps", name, description, labels, image: menuPhoto(name),
+  options: [
+    { id: "wrap", label: "Wrap Only", price: 13, portion: "1 wrap" },
+    { id: "chips", label: "Wrap with Stacy's Pita Chips", price: 15, portion: "1 wrap + 1 bag of chips" },
+  ],
+});
+
+/** Full and half tray prices are approved independently; neither is derived from the other. */
+const tray = (id: string, group: CateringGroupId, name: string, description: string, labels: string[], image: string | null, full: [number, string], half: [number, string]): CateringProduct => ({
+  id, group, name, description, labels, image,
+  options: [
+    { id: "full", label: "Full Tray", price: full[0], portion: full[1] },
+    { id: "half", label: "Half Tray", price: half[0], portion: half[1] },
+  ],
+});
+const serves: [string, string] = ["Serves 10", "Serves 5"];
+
+const pitaBread = tray("pita-bread", "salads-sides", "Pita Bread", "Warm pita bread, $1 per piece. Order as many as you need.", ["Vegetarian"], menuPhoto("Extra Pita Bread"), [10, "10 pieces"], [5, "5 pieces"]);
+pitaBread.options.push({ id: "piece", label: "Additional Piece", price: 1, portion: "1 piece" });
+
+export const cateringProducts: CateringProduct[] = [
+  meal("zaki-chicken-bowl", "Zaki Chicken Bowl", 17, "Marinated grilled chicken with house garlic sauce. Served over premium basmati rice with a side salad.", ["Halal", "Contains dairy"], chickenBowlImg.url),
+  meal("gyro-bowl", "Gyro Bowl", 17, "Slow-roasted lamb and beef gyro with tzatziki. Served over premium basmati rice with a side salad.", ["Halal", "Contains dairy"], gyroBowlImg.url),
+  meal("falafel-bowl", "Falafel Bowl", 17, "House-made falafel with house garlic sauce. Served over premium basmati rice with a side salad.", ["Vegetarian", "Contains dairy"], menuPhoto("Falafel Bowl")),
+  { ...meal("veggie-platter", "Veggie Platter", 20, "Any 2 appetizers with a side salad and warm pita.", ["Vegetarian"], menuPhoto("Veggie Platter")), choose: { count: 2, label: "Appetizer", from: veggiePlatterAppetizers } },
+  wrap("chicken-shawarma", "Chicken Shawarma", "Turmeric and paprika chicken with house garlic sauce.", ["Halal"]),
+  wrap("gyro-the-hero", "Gyro the Hero", "Slow-roasted lamb and beef gyro with house garlic sauce.", ["Halal"]),
+  wrap("chicken-gyro", "Chicken Gyro", "Grilled chicken tenderloins with tzatziki sauce.", ["Halal", "Contains dairy"]),
+  wrap("revenge-of-the-falafel", "Revenge of the Falafel", "House falafel, hummus, parsley and cumin with house garlic sauce.", ["Vegetarian"]),
+  wrap("veggie-gyro", "Veggie Gyro", "Hummus, pickles and pickled cabbage with house garlic sauce.", ["Vegetarian"]),
+  tray("tray-grilled-chicken", "proteins", "Grilled Chicken", "Marinated grilled chicken. House garlic sauce included.", ["Halal"], trayChickenImg.url, [110, "Serves 10"], [60, "Serves 5"]),
+  tray("tray-lamb-gyro", "proteins", "Lamb Gyro", "Thinly sliced lamb and beef gyro. Tzatziki included.", ["Halal", "Contains dairy"], trayGyroImg.url, [110, "Serves 10"], [60, "Serves 5"]),
+  tray("tray-falafel", "proteins", "Falafel", "House-made falafel. House garlic sauce included.", ["Vegetarian"], trayFalafelImg.url, [80, "40 pieces"], [45, "20 pieces"]),
+  tray("tray-zaki-salad", "salads-sides", "Zaki Salad", "Fresh diced tomatoes, cucumber and onion tossed in our house dressing.", ["Vegetarian"], traySaladImg.url, [48, serves[0]], [27, serves[1]]),
+  tray("tray-basmati-rice", "salads-sides", "Buttered Basmati Rice", "Fluffy buttered basmati rice.", ["Vegetarian", "Contains dairy"], trayRiceImg.url, [48, serves[0]], [27, serves[1]]),
+  pitaBread,
+  tray("tray-hummus", "dips", "Hummus", "Creamy house-made hummus. Served with warm pita bread.", ["Vegetarian", "Vegan"], menuPhoto("Hummus"), [80, serves[0]], [42, serves[1]]),
+  tray("tray-baba-ganoush", "dips", "Baba Ganoush", "House-made baba ganoush. Served with warm pita bread.", ["Vegetarian"], menuPhoto("Baba Ghanoush"), [80, serves[0]], [42, serves[1]]),
+  tray("tray-tzatziki", "dips", "Tzatziki", "Creamy yogurt and cucumber dip with herbs. Served with warm pita bread.", ["Vegetarian", "Contains dairy"], trayTzatzikiImg.url, [80, serves[0]], [42, serves[1]]),
+  tray("tray-spicy-feta", "dips", "Spicy Feta", "Creamy roasted pepper and feta cheese dip. Served with warm pita bread.", ["Contains dairy"], trayFetaImg.url, [95, serves[0]], [50, serves[1]]),
+  tray("tray-grape-leaves", "dips", "Stuffed Grape Leaves", "Traditional Mediterranean stuffed grape leaves.", ["Vegetarian", "Vegan"], trayGrapeLeavesImg.url, [50, "40 pieces"], [28, "20 pieces"]),
+  tray("tray-walnut-baklava", "desserts", "Walnut Baklava", "Traditional layered phyllo pastry with walnuts.", ["Vegetarian", "Contains walnuts"], trayBaklavaImg.url, [70, "20 pieces"], [38, "10 pieces"]),
 ];
 
-/** Optional extra; beverages live in src/lib/catering-checkout.ts beverageOptions. */
-export const warmingKit = { id: "extra-warming-kit", section: "extras" as const, name: "Disposable Warming Kit", description: "Warming rack, aluminum water pan and fuel.", unitPrice: 15, unit: "per kit", vegetarian: true };
+export const cateringAllergenNotice = "Our menu includes wheat, milk, eggs, sesame and tree nuts. Dietary and allergy requirements must be confirmed by the catering team.";
+
+/** Optional equipment; never counts toward the food minimum. */
+export const warmingKit = { name: "Disposable Warming Kit", description: "Each kit includes a rack, water pan and fuel.", unitPrice: 15 };
 
 /** Catering team phone link; the number itself is not shown as visible text on the Catering page. */
 export const cateringTeamPhoneHref = "tel:+16142706291";

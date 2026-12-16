@@ -1,12 +1,13 @@
 # Stage one update
 - [x] Catering Phase 02: cinematic hero with headline only, occasions and food-truck sections parked, new square category photos; not published
 - [x] Catering Phase 01: new hero wording, two style cards (Individual Meals, Build Your Own Spread), buffet packages switched off for customers
-- [ ] Catering later phases (waiting on owner briefs): apply master-menu products/prices to ordering, combine meals and trays in one order, delivery/checkout updates
+- [x] Catering instant quotation: master-menu prices, two-tab builder, live summary, event details, printable quotation, saved requests (Pending Confirmation), 24/48/72-hour notice
 - [x] Restore Catering public access, all existing Catering links and search-engine eligibility without changing page content.
 - [x] Catering planner: delivery/pickup, address, event date/time/type, service options (Subject to Confirmation), editable delivery matrix + zone minimums; food ordering gated on planner
 - [x] Catering: Verify Address button (Google Maps geocode + driving route from Budd Dairy), fee recalculates on guest changes
 - [x] Catering: staged ordering journey (Event → Food → Extras → Service → Special Requests → Review), shared live summary, beverage dropdown, /catering/inquiry page, hero button active
-- [ ] Catering: route order submissions and inquiries to the private catering inbox with customer confirmation (next block)
+- [ ] Catering emails: internal email to the catering inbox and customer copy, both with the quotation PDF attached; waiting on the owner setting up an email domain (interim: plain notification to the project owner)
+- [ ] Catering quotation: QR code and sales tax rate; waiting on the owner supplying them
 - [x] Catering: shared Drinks & Extras (soda, water, warming kit), included disposables, per-category and combined subtotals; Delivery & Service button prepared (disabled)
 - [x] Catering: Build Your Own Trays ordering (11 products, full/half trays, filters, shared cart); Tzatziki/Spicy Feta held pending price approval
 - [x] Catering trays: all 11 photos, approved Tzatziki/Spicy Feta prices, one aligned grid, mobile expandable summary

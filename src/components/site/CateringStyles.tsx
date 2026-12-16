@@ -1,19 +1,9 @@
-import { Leaf, Users, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cateringMinimumGuests, cateringStyles } from "@/data/catering";
-import { CateringOrderProvider, useCateringOrder } from "./CateringOrderContext";
-import { CateringJourney } from "./CateringJourney";
+import { cateringStyles } from "@/data/catering";
+import { useCateringQuote } from "./CateringQuoteContext";
 
 export function CateringStyles() {
-  return (
-    <CateringOrderProvider>
-      <CateringStylesInner />
-    </CateringOrderProvider>
-  );
-}
-
-function CateringStylesInner() {
-  const { openSection, activeSection, stage } = useCateringOrder();
+  const { openTab, tab } = useCateringQuote();
   return (
     <section aria-labelledby="catering-menu-heading" className="bg-background px-4 py-8 md:px-6 md:py-12">
       <div className="mx-auto max-w-6xl">
@@ -32,19 +22,13 @@ function CateringStylesInner() {
                 <h3 className="text-xl leading-7 text-primary">{category.title}</h3>
                 <p className="mt-2 font-semibold text-primary">{category.priceLine}</p>
                 <p className="mt-3 mb-6 text-sm leading-relaxed text-muted-foreground">{category.description}</p>
-                <Button type="button" data-catering-category={category.id} aria-controls="catering-order" aria-pressed={stage === "food" && activeSection === category.id} onClick={() => openSection(category.id)} className="mt-auto h-auto min-h-11 w-full whitespace-normal py-3">
+                <Button type="button" data-catering-category={category.id} aria-controls="catering-order" aria-pressed={tab === category.id} onClick={() => openTab(category.id, true)} className="mt-auto h-auto min-h-11 w-full whitespace-normal py-3">
                   {category.button}
                 </Button>
               </div>
             </article>
           ))}
         </div>
-        <ul className="mt-7 flex flex-wrap justify-center gap-x-8 gap-y-4 border-y border-border py-5 text-sm font-medium text-primary">
-          <li className="flex items-center gap-2"><Users className="h-4 w-4" aria-hidden />Minimum {cateringMinimumGuests} Guests</li>
-          <li className="flex items-center gap-2"><Leaf className="h-4 w-4" aria-hidden />Dietary Options</li>
-          <li className="flex items-center gap-2"><Utensils className="h-4 w-4" aria-hidden />Disposables Included</li>
-        </ul>
-        <CateringJourney />
       </div>
     </section>
   );
