@@ -31,7 +31,9 @@ import chickenBowlImg from "@/assets/boxed-chicken-bowl.png.asset.json";
 import gyroBowlImg from "@/assets/boxed-gyro-bowl.png.asset.json";
 import trayFetaImg from "@/assets/tray-creamy-roasted-pepper-feta-dip.png.asset.json";
 import trayTzatzikiImg from "@/assets/tray-creamy-tzatziki-in-a-silver-tray.png.asset.json";
-import traySaladImg from "@/assets/tray-diced-tomato-cucumber-onion-salad-tray.webp.asset.json";
+import traySaladImg from "@/assets/zaki-salad-catering-tray.jpeg.asset.json";
+import trayHummusImg from "@/assets/hummus-catering-tray.png.asset.json";
+import trayBabaGanoushImg from "@/assets/baba-ganoush-catering-tray.png.asset.json";
 import trayGrapeLeavesImg from "@/assets/tray-glossy-dolmades-catering-tray.webp.asset.json";
 import trayFalafelImg from "@/assets/tray-golden-falafel-tray-with-herb-topped-sauces.webp.asset.json";
 import trayRiceImg from "@/assets/tray-golden-rice-in-foil-catering-tray.webp.asset.json";
@@ -110,8 +112,8 @@ export const cateringProducts: CateringProduct[] = [
   tray("tray-zaki-salad", "salads-sides", "Zaki Salad", "Fresh diced tomatoes, cucumber and onion tossed in our house dressing.", ["Vegetarian"], traySaladImg.url, [48, serves[0]], [27, serves[1]]),
   tray("tray-basmati-rice", "salads-sides", "Buttered Basmati Rice", "Fluffy buttered basmati rice.", ["Vegetarian", "Contains dairy"], trayRiceImg.url, [48, serves[0]], [27, serves[1]]),
   pitaBread,
-  tray("tray-hummus", "dips", "Hummus", "Creamy house-made hummus. Served with warm pita bread.", ["Vegetarian", "Vegan"], menuPhoto("Hummus"), [80, serves[0]], [42, serves[1]]),
-  tray("tray-baba-ganoush", "dips", "Baba Ganoush", "House-made baba ganoush. Served with warm pita bread.", ["Vegetarian"], menuPhoto("Baba Ghanoush"), [80, serves[0]], [42, serves[1]]),
+  tray("tray-hummus", "dips", "Hummus", "Creamy house-made hummus. Served with warm pita bread.", ["Vegetarian", "Vegan"], trayHummusImg.url, [80, serves[0]], [42, serves[1]]),
+  tray("tray-baba-ganoush", "dips", "Baba Ganoush", "House-made baba ganoush. Served with warm pita bread.", ["Vegetarian"], trayBabaGanoushImg.url, [80, serves[0]], [42, serves[1]]),
   tray("tray-tzatziki", "dips", "Tzatziki", "Creamy yogurt and cucumber dip with herbs. Served with warm pita bread.", ["Vegetarian", "Contains dairy"], trayTzatzikiImg.url, [80, serves[0]], [42, serves[1]]),
   tray("tray-spicy-feta", "dips", "Spicy Feta", "Creamy roasted pepper and feta cheese dip. Served with warm pita bread.", ["Contains dairy"], trayFetaImg.url, [95, serves[0]], [50, serves[1]]),
   tray("tray-grape-leaves", "dips", "Stuffed Grape Leaves", "Traditional Mediterranean stuffed grape leaves.", ["Vegetarian", "Vegan"], trayGrapeLeavesImg.url, [50, "40 pieces"], [28, "20 pieces"]),
