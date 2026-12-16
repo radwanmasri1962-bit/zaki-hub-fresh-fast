@@ -7,7 +7,6 @@
 - [x] Catering: Verify Address button (Google Maps geocode + driving route from Budd Dairy), fee recalculates on guest changes
 - [x] Catering: staged ordering journey (Event → Food → Extras → Service → Special Requests → Review), shared live summary, beverage dropdown, /catering/inquiry page, hero button active
 - [x] Catering Service Charge (18%) on the food subtotal for every order meeting the $200 minimum, replacing the guest-based gratuity; proposed, awaiting the owner's final approval before publishing
-- [ ] Catering emails: internal email to the catering inbox and customer copy, both with the quotation PDF attached; waiting on the owner setting up an email domain (interim: plain notification to the project owner)
 - [ ] Catering quotation: QR code and sales tax rate; waiting on the owner supplying them
 - [x] Catering: shared Drinks & Extras (soda, water, warming kit), included disposables, per-category and combined subtotals; Delivery & Service button prepared (disabled)
 - [x] Catering: Build Your Own Trays ordering (11 products, full/half trays, filters, shared cart); Tzatziki/Spicy Feta held pending price approval
@@ -50,4 +49,4 @@
 - [x] Refine Favorites background/image sizing, desktop headline and compact menu introduction
 - [x] Verify desktop/mobile navigation, images, menu detail and ordering presentation
 - [x] Catering final workflow: cards open the builder, $200 food minimum only, no notice rules, real PDF quotation from the master template
-- [ ] Catering emails (customer + radwan@jaraai.co, same PDF attached): waiting on the owner's email domain; then scaffold app emails, add the two templates and wire deliverQuotationEmails
+- [x] Catering emails through Resend (customer + catering inbox, same PDF attached, owner alert removed); test send accepted for both emails, owner to confirm inbox arrival before publishing

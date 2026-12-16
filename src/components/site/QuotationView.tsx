@@ -85,9 +85,7 @@ export function QuotationView() {
       if (!res.ok) { setProblem(res.errors); return; }
       if (res.emailed) { setProblem([]); finish(res.reference); return; }
       setReference(res.reference);
-      setProblem([res.teamAlerted
-        ? `Your quotation request ${res.reference} has been saved and our catering team has been alerted. We couldn't email your quotation just now, so please download your PDF below. Our team will contact you to confirm availability.`
-        : `Your quotation request ${res.reference} has been saved, but we couldn't email your quotation just now. You can download your PDF below and press Send Quotation Request again shortly; it will not create a second request.`]);
+      setProblem([`Your quotation request ${res.reference} has been saved, but we couldn't email your quotation just now. You can download your PDF below and press Send Quotation Request again shortly; it will not create a second request.`]);
     },
     onError: () => setProblem(["We couldn't send your request. Please check your connection and try again."]),
   });
