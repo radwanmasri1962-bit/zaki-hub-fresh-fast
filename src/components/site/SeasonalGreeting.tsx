@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { seasonalGreeting as content } from "@/data/seasonal";
+import { HolidayStamp } from "@/components/site/HolidayStamp";
+import { holidayStamps, seasonalGreeting as content } from "@/data/seasonal";
 import { cateringVisible } from "@/lib/launch-flags";
 
 type Point = readonly [number, number];
@@ -104,17 +105,24 @@ export function SeasonalGreeting() {
             <p className="mt-6 font-script text-3xl text-champagne-ink md:text-4xl">{content.signOff}</p>
           </div>
         </div>
-        <div className="mx-auto mt-10 max-w-xl text-center md:mt-14">
-          <div className="flex items-center gap-4 text-champagne" aria-hidden="true">
+        <div className="mx-auto mt-10 max-w-3xl text-center md:mt-14">
+          <div className="mx-auto flex max-w-xl items-center gap-4 text-champagne" aria-hidden="true">
             <span className="h-px flex-1 bg-champagne" />
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5"><path d={starPath(12, 12, 11, 4.6)} fill="currentColor" /></svg>
             <span className="h-px flex-1 bg-champagne" />
           </div>
           <h3 className="mt-6 text-lg font-semibold text-primary">{announcement.heading}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">{announcement.intro}</p>
-          <ul className="mt-3 space-y-1 font-medium text-foreground">
-            {announcement.days.map((row) => <li key={row[0]}>{row.join(" · ")}</li>)}
-          </ul>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:flex-nowrap">
+            {holidayStamps.map((stamp, i) => (
+              <HolidayStamp key={stamp.id} stamp={stamp} className={`h-auto w-28 shrink-0 sm:w-32 ${i === 0 ? "" : "sm:order-last"}`} />
+            ))}
+            <div className="order-first w-full sm:order-none sm:w-auto">
+              <p className="text-sm text-muted-foreground">{announcement.intro}</p>
+              <ul className="mt-3 space-y-1 font-medium text-foreground">
+                {announcement.days.map((row) => <li key={row[0]}>{row.join(" · ")}</li>)}
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </section>

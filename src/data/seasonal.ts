@@ -19,3 +19,12 @@ export const seasonalGreeting = {
     ],
   },
 } as const;
+
+export type HolidayStamp = { id: string; title: string; dates: string; icon: "tree" | "star"; tilt: number };
+
+/** Worthington (Linworth) holiday opening stamps: shown in the greeting and on that location's photo only. */
+export const holidayStamps: readonly HolidayStamp[] = [
+  { id: "christmas", title: "OPEN CHRISTMAS", dates: "December 24 & 25", icon: "tree", tilt: -8 },
+  { id: "new-year", title: "OPEN NEW YEAR", dates: "December 31 & January 1", icon: "star", tilt: 7 },
+];
+export const holidayStampsLocationId = "worthington";

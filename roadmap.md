@@ -52,3 +52,4 @@
 - [x] Catering emails through Resend (customer + catering inbox, same PDF attached, owner alert removed); test send accepted for both emails, owner to confirm inbox arrival before publishing
 
 - [x] Homepage: new supplied hero photo, Yelp badge removed, favorites carousel replaced by the reusable seasonal greeting with Worthington holiday opening days; preview only
+- [x] Two static red holiday stamps (Open Christmas, Open New Year) beside the homepage opening announcement and on the Worthington photo on the Locations page only; preview only

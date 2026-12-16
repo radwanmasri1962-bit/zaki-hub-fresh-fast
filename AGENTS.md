@@ -12,7 +12,7 @@
 - Keep approved product photography and confirmed dish prices in src/data/menu.ts as the shared source for favorites and menu detail views, so replacements stay synchronized.
 - Keep optional menu subgroup labels on the shared menu items and render consecutive group headings within the existing category anchor, so subgroup organization does not duplicate items or navigation tabs.
 - Keep promotional poster references and their bowl identities in the shared menu data; derive prices from the matching menu item so accessible labels stay synchronized without replacing menu photography.
-- The homepage seasonal section is SeasonalGreeting, an SVG/CSS component whose wording and `enabled` switch live in src/data/seasonal.ts, so it can be reworded or switched off after the season without layout edits.
+- The homepage seasonal section is SeasonalGreeting, an SVG/CSS component whose wording and `enabled` switch live in src/data/seasonal.ts, so it can be reworded or switched off after the season without layout edits; holidayStamps there feed the reusable static HolidayStamp SVG, shown in the greeting and on the Worthington photo of the full LocationCards only.
 - The home hero photo is a band under the copy below 1024px and sits behind the copy from 1024px, offset by --hero-image-left in src/styles.css so the food starts past the headline; change the photo and that offset together.
 - Generate menu item anchors through the shared menu-anchors helper and apply sticky-navigation scroll offsets to item targets so homepage featured links remain stable.
 - Keep location addresses and confirmed food-service hours in src/data/locations.ts and render shared LocationCards on home and locations pages to avoid inconsistent business details.
