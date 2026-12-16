@@ -48,3 +48,5 @@
 - [x] Add supplied Ahmed portrait and Worthington story photograph
 - [x] Refine Favorites background/image sizing, desktop headline and compact menu introduction
 - [x] Verify desktop/mobile navigation, images, menu detail and ordering presentation
+- [x] Catering final workflow: cards open the builder, $200 food minimum only, no notice rules, real PDF quotation from the master template
+- [ ] Catering emails (customer + radwan@jaraai.co, same PDF attached): waiting on the owner's email domain; then scaffold app emails, add the two templates and wire deliverQuotationEmails

@@ -71,10 +71,13 @@ test("Unknown products, options and quantities never enter an order", () => {
   expect(setLineQuantity({ "tray-hummus:full": 2 }, "tray-hummus:full", 0)).toEqual({});
 });
 
-test("Quotation needs both 10 guests and $200 of food", () => {
-  expect(orderBlockers({ guests: 10, cart: { "zaki-chicken-bowl:each": 10, "pita-bread:full": 1 } })).toEqual(["Add $20.00 more to meet our $200 minimum catering order."]);
-  expect(orderBlockers({ guests: 8, cart: { "tray-grilled-chicken:full": 2, "pita-bread:full": 3 } })).toEqual(["Catering orders need a minimum of 10 guests."]);
-  expect(orderBlockers({ guests: 10, cart: { "tray-grilled-chicken:full": 1, "tray-falafel:full": 1, "pita-bread:full": 1 } })).toEqual([]);
+test("The only minimum is $200 of food; any positive number of guests may order", () => {
+  expect(orderBlockers({ cart: { "zaki-chicken-bowl:each": 10, "pita-bread:full": 1 } })).toEqual(["Add $20.00 more to meet our $200 minimum catering order."]);
+  expect(quoteBlockers(valid({ guests: 4, cart: { "tray-grilled-chicken:full": 2 } }), now)).toEqual([]);
+  expect(quoteBlockers(valid({ guests: 1 }), now)).toEqual([]);
+  expect(quoteBlockers(valid({ guests: 40, cart: { "tray-grilled-chicken:full": 1, "tray-falafel:full": 1 } }), now)).toEqual(["Add $10.00 more to meet our $200 minimum catering order."]);
+  expect(quoteBlockers(valid({ guests: 0 }), now)).toEqual(["Enter the number of guests."]);
+  expect(emptyQuoteRequest().guests).toBe(0);
   expect(minimumShortfall({ "tray-grilled-chicken:full": 1, "tray-lamb-gyro:half": 1 })).toBe(30);
   expect(shortfallMessage(35)).toBe("Add $35.00 more to meet our $200 minimum catering order.");
 });
@@ -114,16 +117,12 @@ test("50% deposit only when the order exceeds $300; sales tax is never guessed",
   expect(computeQuote(valid({ cart: { "tray-grilled-chicken:full": 2, "tray-falafel:full": 1 }, warmingKits: 1 }), null)).toMatchObject({ estimatedTotal: 315, deposit: 157.5 });
 });
 
-test("Past events are refused; notice is 24 hours for 10 guests, 48 hours above, 72 hours on holiday dates", () => {
-  const jan = new Date("2027-01-11T17:00:00Z"); // Monday noon in Columbus
-  const at = (eventDate, eventTime, guests) => quoteBlockers(valid({ eventDate, eventTime, guests }), jan);
-  expect(at("2027-01-10", "12:00", 10)).toContain("The event date and time must be in the future.");
-  expect(at("2027-01-12", "11:59", 10)).toContain("Catering orders need at least 24 hours' notice.");
-  expect(at("2027-01-12", "12:00", 10)).toEqual([]);
-  expect(at("2027-01-13", "11:59", 11)).toContain("Catering orders need at least 48 hours' notice.");
-  expect(at("2027-01-13", "12:00", 11)).toEqual([]);
-  expect(quoteBlockers(valid({ eventDate: "2026-12-19", eventTime: "11:59" }), now)).toContain("Catering orders need at least 72 hours' notice.");
-  expect(quoteBlockers(valid({ eventDate: "2026-12-19", eventTime: "12:00" }), now)).toEqual([]);
+test("Same-day requests are accepted for future times; only past dates and times are refused", () => {
+  const at = (eventDate, eventTime, guests = 25) => quoteBlockers(valid({ eventDate, eventTime, guests }), now); // now = Dec 16, noon in Columbus, a holiday-period date
+  expect(at("2026-12-16", "12:01")).toEqual([]);
+  expect(at("2026-12-16", "18:00")).toEqual([]);
+  expect(at("2026-12-16", "12:00")).toEqual(["The event date and time must be in the future."]);
+  expect(at("2026-12-15", "18:00")).toEqual(["The event date and time must be in the future."]);
   expect(eventInstant("2026-07-01", "12:00")).toBe(Date.parse("2026-07-01T16:00:00Z"));
 });
 

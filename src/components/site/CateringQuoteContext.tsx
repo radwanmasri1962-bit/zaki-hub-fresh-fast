@@ -14,6 +14,8 @@ type Ctx = {
   distance: VerifiedDistance | null;
   setDistance: (d: VerifiedDistance | null) => void;
   tab: CateringStyleId;
+  /** The ordering interface stays hidden until a category card is pressed. */
+  opened: boolean;
   openTab: (tab: CateringStyleId, scroll?: boolean) => void;
   view: View;
   issued: Issued | null;
@@ -33,21 +35,24 @@ export function CateringQuoteProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<QuoteRequest>(emptyQuoteRequest);
   const [distance, setDistance] = useState<VerifiedDistance | null>(null);
   const [tab, setTab] = useState<CateringStyleId>("boxed-meals");
+  const [opened, setOpened] = useState(false);
   const [view, setView] = useState<View>("build");
   const [issued, setIssued] = useState<Issued | null>(null);
   const [trap, setTrap] = useState("");
   useEffect(() => { window.scrollTo({ top: 0 }); }, [view]);
 
   const value: Ctx = {
-    request, distance, setDistance, tab, view, issued, trap, setTrap,
+    request, distance, setDistance, tab, opened, view, issued, trap, setTrap,
     update: (patch) => setRequest((prev) => ({ ...prev, ...patch })),
     setQuantity: (id, quantity) => setRequest((prev) => ({ ...prev, cart: setLineQuantity(prev.cart, id, quantity) })),
     openTab: (next, scroll) => {
       setTab(next);
-      if (scroll) requestAnimationFrame(() => {
+      setOpened(true);
+      // Two frames: the builder may only just have been rendered by this press.
+      if (scroll) requestAnimationFrame(() => requestAnimationFrame(() => {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         document.getElementById("catering-order")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      });
+      }));
     },
     viewQuotation: () => {
       const now = new Date();
@@ -57,7 +62,7 @@ export function CateringQuoteProvider({ children }: { children: ReactNode }) {
     editOrder: () => setView("build"),
     setReference: (reference) => setIssued((prev) => (prev ? { ...prev, reference } : prev)),
     finish: (reference) => { setIssued((prev) => (prev ? { ...prev, reference } : prev)); setView("sent"); },
-    reset: () => { setRequest(emptyQuoteRequest()); setDistance(null); setIssued(null); setTrap(""); setTab("boxed-meals"); setView("build"); },
+    reset: () => { setRequest(emptyQuoteRequest()); setDistance(null); setIssued(null); setTrap(""); setTab("boxed-meals"); setOpened(false); setView("build"); },
   };
   return <CateringQuoteContext.Provider value={value}>{children}</CateringQuoteContext.Provider>;
 }

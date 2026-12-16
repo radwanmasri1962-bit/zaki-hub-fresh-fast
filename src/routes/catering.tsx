@@ -22,7 +22,7 @@ export const Route = createFileRoute("/catering")({
       {
         name: "description",
         content:
-          "Halal Mediterranean catering in Columbus: individual meals and build-your-own trays for 10 or more. Order from Zaki Mediterranean Grill.",
+          "Halal Mediterranean catering in Columbus: individual meals and build-your-own trays for any gathering. Order from Zaki Mediterranean Grill.",
       },
       {
         property: "og:title",
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/catering")({
       {
         property: "og:description",
         content:
-          "Halal Mediterranean catering in Columbus: individual meals and build-your-own trays for 10 or more. Order from Zaki Mediterranean Grill.",
+          "Halal Mediterranean catering in Columbus: individual meals and build-your-own trays for any gathering. Order from Zaki Mediterranean Grill.",
       },
       { property: "og:url", content: "https://eatzakigrill.com/catering" },
       { property: "og:type", content: "website" },

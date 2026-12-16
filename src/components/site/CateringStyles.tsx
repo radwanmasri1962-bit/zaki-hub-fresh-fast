@@ -3,7 +3,7 @@ import { cateringStyles } from "@/data/catering";
 import { useCateringQuote } from "./CateringQuoteContext";
 
 export function CateringStyles() {
-  const { openTab, tab } = useCateringQuote();
+  const { openTab, tab, opened } = useCateringQuote();
   return (
     <section aria-labelledby="catering-menu-heading" className="bg-background px-4 py-8 md:px-6 md:py-12">
       <div className="mx-auto max-w-6xl">
@@ -22,7 +22,7 @@ export function CateringStyles() {
                 <h3 className="text-xl leading-7 text-primary">{category.title}</h3>
                 <p className="mt-2 font-semibold text-primary">{category.priceLine}</p>
                 <p className="mt-3 mb-6 text-sm leading-relaxed text-muted-foreground">{category.description}</p>
-                <Button type="button" data-catering-category={category.id} aria-controls="catering-order" aria-pressed={tab === category.id} onClick={() => openTab(category.id, true)} className="mt-auto h-auto min-h-11 w-full whitespace-normal py-3">
+                <Button type="button" data-catering-category={category.id} aria-controls="catering-order" aria-pressed={opened && tab === category.id} onClick={() => openTab(category.id, true)} className="mt-auto h-auto min-h-11 w-full whitespace-normal py-3">
                   {category.button}
                 </Button>
               </div>

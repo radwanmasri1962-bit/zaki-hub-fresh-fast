@@ -5,21 +5,14 @@ import { deliveryFeeFor, type DeliveryFee } from "./catering-delivery";
 
 /** Commercial rules managed by Zaki. Change values here only; every screen, the quotation and the server read them. */
 export const cateringQuoteConfig = {
-  minGuests: 10,
   maxGuests: 2000,
-  /** Food only: excludes delivery, gratuity, taxes, equipment and service charges. */
+  /** The only minimum. Food only: excludes delivery, gratuity, taxes, equipment and service charges. There is no minimum guest count and no advance-notice rule. */
   minFoodSubtotal: 200,
   maxQuantity: 500,
   gratuity: { rate: 0.18, aboveGuests: 10, basis: "food" as "food" | "food-and-equipment" },
   deposit: { rate: 0.5, aboveAmount: 300, basis: "estimated-total" as "estimated-total" | "food" },
   /** null = not verified yet: sales tax is shown as pending, never as zero and never guessed. */
   salesTaxRate: null as number | null,
-  /** Advance notice: regular orders by guest count (first matching row wins); holiday periods are month-day ranges that repeat every year. */
-  notice: {
-    regular: [{ maxGuests: 10, hours: 24 }, { maxGuests: Infinity, hours: 48 }],
-    holidayHours: 72,
-    holidayPeriods: [{ from: "12-15", to: "01-02" }],
-  },
   timeZone: "America/New_York",
 };
 
@@ -80,7 +73,8 @@ export const serviceLabels: Record<ServiceId, string> = { delivery: "Delivery & 
 
 export type QuoteRequest = {
   cart: QuoteCart;
-  guests: number; eventDate: string; eventTime: string;
+  /** 0 = not entered yet. */
+  guests: number; eventName: string; eventDate: string; eventTime: string;
   service: ServiceId | null;
   address: { street: string; unit: string; city: string; state: string; zip: string };
   instructions: string;
@@ -93,7 +87,7 @@ export type QuoteRequest = {
 };
 
 export const emptyQuoteRequest = (): QuoteRequest => ({
-  cart: {}, guests: cateringQuoteConfig.minGuests, eventDate: "", eventTime: "", service: null,
+  cart: {}, guests: 0, eventName: "", eventDate: "", eventTime: "", service: null,
   address: { street: "", unit: "", city: "", state: "OH", zip: "" }, instructions: "", pickupLocation: "", serviceRequirements: "",
   warmingKits: 0, disposables: null, notes: "", customer: { name: "", company: "", email: "", phone: "" },
 });
@@ -102,6 +96,7 @@ const text = (max: number) => z.string().trim().max(max);
 export const quoteRequestSchema = z.object({
   cart: z.record(z.string().max(80), z.number().int().min(1).max(cateringQuoteConfig.maxQuantity)).refine((c) => Object.keys(c).length <= 80),
   guests: z.number().int().min(1).max(cateringQuoteConfig.maxGuests),
+  eventName: text(120),
   eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   eventTime: z.string().regex(/^\d{2}:\d{2}$/),
   service: z.enum(["delivery", "pickup", "staffed"]),
@@ -129,17 +124,6 @@ export function eventInstant(date: string, time: string, timeZone = cateringQuot
   return wall - zoneOffsetMs(first, timeZone);
 }
 
-export function isHolidayDate(date: string) {
-  const md = date.slice(5);
-  return md.length === 5 && cateringQuoteConfig.notice.holidayPeriods.some((p) => (p.from <= p.to ? md >= p.from && md <= p.to : md >= p.from || md <= p.to));
-}
-
-export function noticeHoursFor(date: string, guests: number) {
-  const n = cateringQuoteConfig.notice;
-  if (isHolidayDate(date)) return n.holidayHours;
-  return (n.regular.find((r) => guests <= r.maxGuests) ?? n.regular[n.regular.length - 1])?.hours ?? n.holidayHours;
-}
-
 /** yyyy-mm-dd for a moment, in the restaurant's time zone. */
 export function localDate(now: Date, timeZone = cateringQuoteConfig.timeZone) {
   return new Date(now.getTime() + zoneOffsetMs(now.getTime(), timeZone)).toISOString().slice(0, 10);
@@ -161,23 +145,22 @@ export function formatEventTime(time: string) {
 const emailOk = (s: string) => z.string().email().max(255).safeParse(s.trim()).success;
 const phoneOk = (s: string) => /^[\d\s()+.-]{7,30}$/.test(s.trim()) && s.replace(/\D/g, "").length >= 7;
 
-export function orderBlockers(r: Pick<QuoteRequest, "cart" | "guests">): string[] {
+export function orderBlockers(r: Pick<QuoteRequest, "cart">): string[] {
   const b: string[] = [];
   if (quoteLines(r.cart).length === 0) b.push("Add food to your order.");
   else if (minimumShortfall(r.cart) > 0) b.push(shortfallMessage(minimumShortfall(r.cart)));
-  if (!Number.isInteger(r.guests) || r.guests < cateringQuoteConfig.minGuests) b.push(`Catering orders need a minimum of ${cateringQuoteConfig.minGuests} guests.`);
   return b;
 }
 
 export function quoteBlockers(r: QuoteRequest, now: Date): string[] {
   const b = orderBlockers(r);
+  if (!Number.isInteger(r.guests) || r.guests < 1) b.push("Enter the number of guests.");
   const at = eventInstant(r.eventDate, r.eventTime);
   if (!r.eventDate) b.push("Choose an event date.");
   if (!r.eventTime) b.push("Choose an event time.");
   if (r.eventDate && r.eventTime) {
-    const hours = noticeHoursFor(r.eventDate, r.guests);
+    // Same-day requests are welcome; only past dates and times are refused.
     if (at == null || at <= now.getTime()) b.push("The event date and time must be in the future.");
-    else if (at - now.getTime() < hours * 3600_000) b.push(`Catering orders need at least ${hours} hours' notice.`);
   }
   if (!r.service) b.push("Choose delivery, pickup or staffed catering.");
   if (r.service === "delivery" || r.service === "staffed") {
@@ -249,4 +232,5 @@ export function newQuotationReference(now: Date): string {
   return `ZQ-${localDate(now).slice(2).replace(/-/g, "")}-${Array.from(bytes, (x) => alphabet[x % alphabet.length]).join("")}`;
 }
 
+export const availabilityNotice = "All catering requests are subject to availability and confirmation by our catering team.";
 export const quotationDisclaimer = "This quotation is subject to availability, final pricing verification and confirmation by Zaki Mediterranean Grill. Your catering order is not confirmed until accepted by our catering team.";

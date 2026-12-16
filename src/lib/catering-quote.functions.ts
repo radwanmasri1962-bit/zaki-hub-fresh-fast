@@ -6,6 +6,7 @@ import { submitQuotation } from "./catering-quote.server";
 const schema = z.object({
   requestId: z.string().uuid(),
   reference: z.string().regex(referencePattern),
+  createdAt: z.string().datetime(),
   trap: z.string().max(200),
   request: quoteRequestSchema,
 });

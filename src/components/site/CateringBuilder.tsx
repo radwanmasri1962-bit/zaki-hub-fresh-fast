@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertCircle, CheckCircle2, ChevronUp, FileText, Loader2, MapPin, ShieldCheck, Trash2, UtensilsCrossed, Users, Wallet } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronUp, FileText, Loader2, MapPin, Trash2, UtensilsCrossed, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { cateringAllergenNotice, cateringGroups, cateringProducts, cateringStyles, warmingKit, type CateringProduct } from "@/data/catering";
+import { cateringAllergenNotice, cateringGroups, cateringProducts, cateringStyles, warmingKit, type CateringProduct, type CateringStyleId } from "@/data/catering";
 import { locations } from "@/data/locations";
 import { verifyDeliveryAddress } from "@/lib/catering-address.functions";
 import {
-  cateringQuoteConfig as config, computeQuote, deliveryText, formatEventDate, isHolidayDate, lineId, localDate, minimumShortfall, money, noticeHoursFor,
+  availabilityNotice, cateringQuoteConfig as config, computeQuote, deliveryText, formatEventDate, lineId, localDate, minimumShortfall, money,
   quoteBlockers, serviceLabels, shortfallMessage, type QuoteRequest, type ServiceId,
 } from "@/lib/catering-quote";
 import { useCateringQuote } from "./CateringQuoteContext";
@@ -75,18 +75,23 @@ function ProductRow({ p }: { p: CateringProduct }) {
   );
 }
 
+const switchLabels: Record<CateringStyleId, string> = { "boxed-meals": "Individual Meals", "build-your-own-trays": "Catering Trays" };
+
 function Menu() {
   const { tab, openTab } = useCateringQuote();
   const pita = cateringProducts.find((p) => p.id === "pita-bread");
   return (
     <div>
-      <div role="tablist" aria-label="Catering menu" className="grid grid-cols-2 gap-1 rounded-xl bg-primary/5 p-1">
-        {cateringStyles.map((s) => (
-          <button key={s.id} type="button" role="tab" id={`tab-${s.id}`} aria-selected={tab === s.id} aria-controls="catering-menu-panel" onClick={() => openTab(s.id)}
-            className="min-h-11 rounded-lg px-2 py-2 text-sm font-semibold leading-tight text-primary transition-colors aria-selected:bg-primary aria-selected:text-primary-foreground">
-            {s.title}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div role="tablist" aria-label="Catering menu" className="inline-flex gap-1 rounded-full border border-border bg-white p-1">
+          {cateringStyles.map((s) => (
+            <button key={s.id} type="button" role="tab" id={`tab-${s.id}`} aria-selected={tab === s.id} aria-controls="catering-menu-panel" onClick={() => openTab(s.id)}
+              className="min-h-9 rounded-full px-3.5 py-1.5 text-sm font-semibold leading-tight text-primary transition-colors aria-selected:bg-primary aria-selected:text-primary-foreground">
+              {switchLabels[s.id]}
+            </button>
+          ))}
+        </div>
+        <p data-testid="minimum-order" className="text-sm font-semibold text-primary">Minimum catering food order: {money(config.minFoodSubtotal)}</p>
       </div>
       <div id="catering-menu-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-5 space-y-7">
         {cateringGroups[tab].map((g) => (
@@ -163,7 +168,6 @@ function OrderSummary() {
           {q.deposit != null && <Row k="Deposit to confirm (50%)" v={money(q.deposit)} id="summary-deposit" />}
         </dl>
         {q.lines.length > 0 && shortBy > 0 && <p role="status" data-testid="minimum-message" className="mt-3 flex gap-2 rounded-lg bg-white p-2.5 text-xs font-medium text-destructive"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />{shortfallMessage(shortBy)}</p>}
-        {q.lines.length > 0 && shortBy === 0 && <p role="status" data-testid="minimum-message" className="mt-3 flex gap-2 rounded-lg bg-white p-2.5 text-xs font-medium text-primary"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />{money(config.minFoodSubtotal).replace(".00", "")} food minimum met.</p>}
         {q.lines.length > 0 && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Prices exclude applicable taxes. Final pricing is confirmed by our catering team.</p>}
       </div>
     </aside>
@@ -200,8 +204,8 @@ function EventDetails() {
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="min-w-0">
             <p id="guests-label" className={`${legend} flex items-center gap-2`}><Users className="h-4 w-4" aria-hidden />Number of guests</p>
-            <div className="mt-1.5 max-w-44"><QuantityControl name="Number of guests" min={1} value={r.guests} onChange={(guests) => update({ guests: Math.min(config.maxGuests, guests) })} /></div>
-            <p className={`mt-1 text-xs ${r.guests < config.minGuests ? "font-medium text-destructive" : "text-muted-foreground"}`}>Minimum {config.minGuests} guests.</p>
+            <input aria-labelledby="guests-label" inputMode="numeric" placeholder="e.g. 8" value={r.guests > 0 ? String(r.guests) : ""}
+              onChange={(e) => update({ guests: Math.min(config.maxGuests, Number(e.target.value.replace(/\D/g, "").slice(0, 4)) || 0) })} className={`${input} mt-1.5 max-w-44`} />
           </div>
           <Field id="event-date" text="Event date">
             <input id="event-date" type="date" min={localDate(new Date())} value={r.eventDate} onChange={(e) => update({ eventDate: e.target.value })} className={input} suppressHydrationWarning />
@@ -209,9 +213,11 @@ function EventDetails() {
           </Field>
           <Field id="event-time" text="Event time">
             <input id="event-time" type="time" value={r.eventTime} onChange={(e) => update({ eventTime: e.target.value })} className={input} />
-            <p className="mt-1 text-xs text-muted-foreground">Please order at least {noticeHoursFor(r.eventDate, r.guests)} hours ahead{isHolidayDate(r.eventDate) ? " for holiday dates" : ""}.</p>
           </Field>
         </div>
+
+        <p data-testid="availability-notice" className="-mt-3 text-xs text-muted-foreground">{availabilityNotice}</p>
+        <Field id="event-name" text="Event name" optional><input id="event-name" maxLength={120} value={r.eventName} onChange={(e) => update({ eventName: e.target.value })} placeholder="Team lunch, graduation party" className={`${input} sm:max-w-md`} /></Field>
 
         <fieldset>
           <legend className={legend}>How would you like your catering?</legend>
@@ -314,16 +320,9 @@ function CustomerDetails({ onView, errors }: { onView: () => void; errors: strin
   );
 }
 
-const conditions = [
-  { icon: Users, text: `Minimum ${config.minGuests} guests` },
-  { icon: Wallet, text: `Minimum food order ${money(config.minFoodSubtotal).replace(".00", "")}` },
-  { icon: ShieldCheck, text: "All meats are halal" },
-  { icon: UtensilsCrossed, text: "Complimentary disposables available" },
-];
-
 /** Choose Food → Complete Event Details → View Quotation, on one page with one live order summary. */
 export function CateringBuilder() {
-  const { request, viewQuotation } = useCateringQuote();
+  const { request, opened, viewQuotation } = useCateringQuote();
   const [attempted, setAttempted] = useState(false);
   const errors = attempted ? quoteBlockers(request, new Date()) : [];
   const onView = () => {
@@ -331,17 +330,12 @@ export function CateringBuilder() {
     if (blockers.length) { setAttempted(true); toast.error("Please complete the items listed above the button."); return; }
     viewQuotation();
   };
+  // The two category cards are the way in; nothing of the ordering interface shows before one is pressed.
+  if (!opened) return null;
   return (
-    <section id="catering-order" aria-labelledby="catering-order-heading" className="scroll-mt-20 bg-background px-4 pb-12 md:px-6">
+    <section id="catering-order" aria-label="Catering order" className="scroll-mt-20 bg-background px-4 pb-12 md:px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="text-center">
-          <h2 id="catering-order-heading" className="text-3xl font-bold text-primary md:text-4xl">Build Your Menu. Get an Instant Quote.</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-muted-foreground md:text-lg">Choose your favorites, customize your event and receive your personalized catering quotation instantly.</p>
-          <ul className="mt-5 flex flex-wrap justify-center gap-x-7 gap-y-3 border-y border-border py-4 text-sm font-medium text-primary">
-            {conditions.map(({ icon: Icon, text }) => <li key={text} className="flex items-center gap-2"><Icon className="h-4 w-4" aria-hidden />{text}</li>)}
-          </ul>
-        </div>
-        <div className="mt-6 grid gap-6 rounded-2xl border border-border bg-cream/60 p-3 md:p-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid gap-6 rounded-2xl border border-border bg-cream/60 p-3 md:p-5 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-5">
             <div className="rounded-xl bg-background p-4 md:p-6"><Menu /></div>
             <EventDetails />

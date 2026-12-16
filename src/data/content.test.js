@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { signatureItems, menu, featuredBowls } from "./menu";
 import { menuItemAnchor } from "../lib/menu-anchors";
 import { locations, buddDairyHours, worthingtonHours, contact, locationOrderingUrl, worthingtonOrderingUrl } from "./locations";
-import { cateringMenuPdf, cateringMenuPdfAvailable, cateringStyles, cateringContacts, cateringMinimumGuests } from "./catering";
+import { cateringMenuPdf, cateringMenuPdfAvailable, cateringStyles, cateringContacts } from "./catering";
 
 test("Outdated Catering PDF is not offered until a corrected version is supplied", () => {
   expect(cateringMenuPdfAvailable).toBe(false);
@@ -19,10 +19,6 @@ test("Catering offers exactly two styles: Individual Meals from $13 per person a
 
 test("Buffet packages are retired from the customer-facing catering page", () => {
   expect(JSON.stringify(cateringStyles)).not.toMatch(/buffet|package/i);
-});
-
-test("Catering requires a minimum order of 10 guests", () => {
-  expect(cateringMinimumGuests).toBe(10);
 });
 
 test("Catering menu PDF is served from the public folder at the requested path", () => {

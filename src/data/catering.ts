@@ -3,7 +3,6 @@ import traysImage from "@/assets/catering-trays.jpeg.asset.json";
 
 export const cateringMenuPdf = "/catering/zaki-catering-menu.pdf";
 export const cateringMenuPdfAvailable = false;
-export const cateringMinimumGuests = 10;
 
 /** Occasions + food-truck section is parked for later placement at the bottom of the Catering page. */
 export const CATERING_OCCASIONS_VISIBLE = false;
@@ -123,6 +122,9 @@ export const cateringAllergenNotice = "Our menu includes wheat, milk, eggs, sesa
 
 /** Optional equipment; never counts toward the food minimum. */
 export const warmingKit = { name: "Disposable Warming Kit", description: "Each kit includes a rack, water pan and fuel.", unitPrice: 15 };
+
+/** Pickup addresses as printed on quotations; Worthington carries its current unit number. */
+export const quotationPickupUnits: Record<string, string> = { worthington: "Unit 108" };
 
 /** Catering team phone link; the number itself is not shown as visible text on the Catering page. */
 export const cateringTeamPhoneHref = "tel:+16142706291";
