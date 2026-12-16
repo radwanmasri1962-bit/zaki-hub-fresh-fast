@@ -50,3 +50,5 @@
 - [x] Verify desktop/mobile navigation, images, menu detail and ordering presentation
 - [x] Catering final workflow: cards open the builder, $200 food minimum only, no notice rules, real PDF quotation from the master template
 - [x] Catering emails through Resend (customer + catering inbox, same PDF attached, owner alert removed); test send accepted for both emails, owner to confirm inbox arrival before publishing
+
+- [x] Homepage: new supplied hero photo, Yelp badge removed, favorites carousel replaced by the reusable seasonal greeting with Worthington holiday opening days; preview only

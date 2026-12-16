@@ -20,6 +20,9 @@
   --radius-4xl: calc(var(--radius) + 16px);
   --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Great Vibes", "Snell Roundhand", cursive;
+  --color-champagne: var(--champagne);
+  --color-champagne-ink: var(--champagne-ink);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -88,6 +91,9 @@
   --accent-foreground: oklch(0.995 0.002 46.9);
   --gold: oklch(0.751 0.129 79.8); /* #D9A441 */
   --gold-foreground: oklch(0.362 0.068 50.2);
+  --champagne: oklch(0.83 0.07 85); /* champagne gold, decoration */
+  --champagne-ink: oklch(0.5 0.085 80); /* champagne gold dark enough for text on white */
+  --holiday-glow: oklch(0.98 0.03 95); /* warm-white light */
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.895 0.012 60);
@@ -127,14 +133,23 @@
   }
 }
 
-.cinematic-hero { min-height: 650px; height: min(780px, 88svh); }
-.cinematic-hero > img { object-position: 58% center; }
-.hero-scrim { background: linear-gradient(90deg, color-mix(in oklab, var(--hero-shade) 90%, transparent), color-mix(in oklab, var(--hero-shade) 40%, transparent) 40%, transparent 70%); }
+/* Home hero. Below 1024px the photo is a band under the copy; from 1024px it sits behind the copy,
+   shifted so its food starts just past the headline (the photo's left 31% is empty slate). */
+.cinematic-hero { --hero-band: max(300px, 42.9vw); }
+.cinematic-hero-image { position: absolute; z-index: -20; inset: auto 0 0 0; width: 100%; height: var(--hero-band); object-fit: cover; object-position: 70% center; }
+.cinematic-hero-copy { padding-top: 6rem; padding-bottom: calc(var(--hero-band) + 0.5rem); }
+.hero-scrim { background: linear-gradient(180deg, var(--hero-shade) calc(100% - var(--hero-band)), transparent calc(100% - var(--hero-band) + 4.5rem)); }
 .home-header { background: linear-gradient(var(--hero-shade), color-mix(in oklab, var(--hero-shade) 70%, transparent)); }
-@media (max-width: 767px) {
-  .cinematic-hero { height: 720px; min-height: 0; }
-  .cinematic-hero > img { object-position: 65% center; }
-  .hero-scrim { background: linear-gradient(180deg, color-mix(in oklab, var(--hero-shade) 78%, transparent), color-mix(in oklab, var(--hero-shade) 50%, transparent) 45%, transparent 80%); }
+@media (min-width: 768px) { .cinematic-hero-copy { padding-top: 7.5rem; } }
+@media (min-width: 1024px) {
+  .cinematic-hero {
+    --hero-h: clamp(560px, 42.9vw, 780px);
+    --hero-image-left: calc(max(0px, (100vw - 72rem) / 2) + 32rem - 0.723 * var(--hero-h));
+    height: var(--hero-h);
+  }
+  .cinematic-hero-image { inset: 0 0 0 var(--hero-image-left); width: calc(100% - var(--hero-image-left)); height: 100%; object-position: left center; mask-image: linear-gradient(90deg, transparent, #000 12%); }
+  .cinematic-hero-copy { display: flex; align-items: center; height: 100%; padding-top: 5rem; padding-bottom: 0; }
+  .hero-scrim { background: linear-gradient(90deg, color-mix(in oklab, var(--hero-shade) 55%, transparent), transparent 42%); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; } }
 @layer base { a:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; } }
@@ -170,23 +185,14 @@
   article[id^="dish-"] { scroll-margin-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 
-/* A stable stage keeps the whole fan inside the viewport without moving the heading. */
-.featured-stack { position: relative; width: min(100%, 1160px); padding-block: 28px; touch-action: pan-y; }
-.featured-stack::before { content: ""; display: block; width: min(76%, 460px); margin-inline: auto; aspect-ratio: 1; }
-.featured-poster { position: absolute; top: 28px; left: 50%; width: min(76%, 460px); height: auto; aspect-ratio: 1; padding: 0; border-radius: 8px; background: var(--card); box-shadow: var(--shadow-lift); transition: transform 600ms cubic-bezier(.4, 0, .2, 1), z-index 600ms linear; }
-.featured-poster:hover { background: var(--card); }
-.featured-poster[data-position="0"] { z-index: 3; transform: translateX(-50%); }
-.featured-poster[data-position="1"] { z-index: 1; transform: translateX(-36%) rotate(2deg) scale(.93); }
-.featured-poster[data-position="2"] { z-index: 2; transform: translateX(-64%) rotate(-2deg) scale(.93); }
-.featured-poster:focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; }
-.featured-playback { position: absolute; right: 0; top: 0; z-index: 4; }
-@media (min-width: 768px) {
-  .featured-stack { padding-block: 36px; }
-  .featured-stack::before { width: min(40%, 460px); }
-  .featured-poster { top: 36px; width: min(40%, 460px); }
-  .featured-poster[data-position="1"] { transform: translateX(20%) rotate(6deg) scale(.93); }
-  .featured-poster[data-position="2"] { transform: translateX(-120%) rotate(-6deg) scale(.93); }
-}
+/* Seasonal greeting: gentle twinkle only; everything rests still for reduced motion. */
+.holiday-light { filter: drop-shadow(0 0 3px var(--gold)); animation: holiday-twinkle 3.4s ease-in-out infinite; }
+.holiday-star-glow { transform-box: fill-box; transform-origin: center; animation: holiday-glow 4.5s ease-in-out infinite; }
+.holiday-sparkle { opacity: 0.7; transform-box: fill-box; transform-origin: center; animation: holiday-sparkle 4.8s ease-in-out infinite; }
+@keyframes holiday-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes holiday-glow { 0%, 100% { opacity: 0.55; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes holiday-sparkle { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 0.9; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .holiday-light, .holiday-star-glow, .holiday-sparkle { animation: none; } }
 
 /* Catering hero: edge-to-edge photograph with the headline over a left-side scrim only. */
 .catering-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--hero-shade); }
