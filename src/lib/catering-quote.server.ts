@@ -1,9 +1,7 @@
-import { verifyAndMeasure } from "./catering-address.server";
-import { cateringDispatch } from "./catering-delivery";
 import { quotationLogoPng } from "./catering-quotation-assets";
 import { quotationContent } from "./catering-quotation-doc";
 import { quotationEmailConfig, quotationEmails, type QuotationEmail } from "./catering-quotation-emails";
-import { computeQuote, newQuotationReference, quoteBlockers, type Quote, type QuoteRequest } from "./catering-quote";
+import { computeQuote, newQuotationReference, quoteBlockers, quoteRequestSchema, type Quote, type QuoteRequest } from "./catering-quote";
 
 export type SubmitQuotationResult =
   | { ok: true; reference: string; emailed: boolean }
@@ -57,7 +55,7 @@ async function deliverQuotationEmails(saved: Saved): Promise<string> {
   return customer && internal ? "emailed" : customer ? "customer_sent" : internal ? "internal_sent" : "failed";
 }
 
-/** Recalculates everything from the approved menu, saves the quotation once per request, then emails it. */
+/** Recalculates the food subtotal from the approved menu, saves the inquiry once per request, then emails it. */
 export async function submitQuotation({ requestId, reference, createdAt, trap, request }: Input): Promise<SubmitQuotationResult> {
   const errors = quoteBlockers(request, new Date());
   if (errors.length) return { ok: false, errors };
@@ -75,31 +73,23 @@ export async function submitQuotation({ requestId, reference, createdAt, trap, r
   const retry = (row: NonNullable<Awaited<ReturnType<typeof findExisting>>>): Promise<SubmitQuotationResult> | SubmitQuotationResult => {
     // Same request sent again (double press or retry): never a second record, only the emails not yet accepted, built from what was saved.
     if (row.email_status === "emailed") return { ok: true, reference: row.reference, emailed: true };
-    const kept = row.details as { request?: QuoteRequest; quotedAt?: string } | null;
-    return deliver({ id: row.id, reference: row.reference, createdAt: kept?.quotedAt ?? createdAt, request: kept?.request ?? request, quote: row.totals as unknown as Quote, status: row.email_status });
+    const kept = row.details as { request?: unknown; quotedAt?: string } | null;
+    const savedRequest = quoteRequestSchema.safeParse(kept?.request);
+    const again = savedRequest.success ? savedRequest.data : request;
+    return deliver({ id: row.id, reference: row.reference, createdAt: kept?.quotedAt ?? createdAt, request: again, quote: computeQuote(again), status: row.email_status });
   };
   const existing = await findExisting();
   if (existing) return retry(existing);
 
-  let miles: number | null = null;
-  if (request.service === "delivery") {
-    try {
-      const v = await verifyAndMeasure(`${request.address.street}, ${request.address.city}, ${request.address.state} ${request.address.zip}`, `${cateringDispatch.street}, ${cateringDispatch.cityStateZip}`);
-      if (v.ok) miles = v.miles;
-    } catch (e) {
-      console.error("Delivery distance unavailable for quotation", e);
-    }
-  }
-  const quote = computeQuote(request, miles);
+  const quote = computeQuote(request);
   const row = (ref: string) => ({
     request_id: requestId, reference: ref,
     customer_name: request.customer.name, customer_company: request.customer.company, customer_email: request.customer.email, customer_phone: request.customer.phone,
+    // guests 0 and service "" mean the customer left that optional detail out.
     event_date: request.eventDate, event_time: request.eventTime, guests: request.guests, service: request.service ?? "",
-    details: {
-      eventName: request.eventName, address: request.service === "pickup" ? null : request.address, pickupLocation: request.pickupLocation, instructions: request.instructions,
-      serviceRequirements: request.serviceRequirements, warmingKits: request.warmingKits, disposables: request.disposables, notes: request.notes, miles, quotedAt: createdAt, request,
-    },
-    items: quote.lines, totals: quote, food_subtotal: quote.food, estimated_total: quote.estimatedTotal, email_status: "pending",
+    details: { address: request.address, notes: request.notes, quotedAt: createdAt, request },
+    // estimated_total holds the food subtotal: no other charge is calculated for an inquiry.
+    items: quote.lines, totals: quote, food_subtotal: quote.food, estimated_total: quote.food, email_status: "pending",
   });
 
   let ref = reference;
@@ -111,5 +101,5 @@ export async function submitQuotation({ requestId, reference, createdAt, trap, r
     if (raced) return { ok: true, reference: raced.reference, emailed: raced.email_status === "emailed" };
     ref = newQuotationReference(new Date()); // reference already used by another quotation
   }
-  return { ok: false, errors: ["We couldn't save your quotation request. Please try again."] };
+  return { ok: false, errors: ["We couldn't save your catering inquiry. Please try again."] };
 }

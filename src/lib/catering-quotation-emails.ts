@@ -1,5 +1,5 @@
-import { formatEventDate, formatEventTime, money, serviceLabels } from "./catering-quote";
-import { quotationCompany as c, quotationLocation, type QuotationInput } from "./catering-quotation-doc";
+import { formatEventDate, formatEventTime, money, serviceLabels, subtotalLabel } from "./catering-quote";
+import { quotationCompany as c, type QuotationInput } from "./catering-quotation-doc";
 
 /** Sender and the catering inbox. Imported only by server code, so neither address reaches the website pages. */
 export const quotationEmailConfig = {
@@ -30,42 +30,47 @@ const facts = (rows: [string, string][]) =>
     .join("")}</table>`;
 const plain = (rows: [string, string][]) => rows.map(([k, v]) => `${k}: ${v}`).join("\n");
 
-/** The two emails for one quotation. Rows without a value are left out, so no empty placeholders appear. */
+/** The two emails for one inquiry. Rows without a value are left out, so no empty placeholders appear. */
 export function quotationEmails({ reference, request: r, quote: q }: QuotationInput): { customer: QuotationEmail; internal: QuotationEmail } {
   const date = formatEventDate(r.eventDate), time = formatEventTime(r.eventTime);
-  const service = r.service ? serviceLabels[r.service] : "";
+  const preference = r.service ? serviceLabels[r.service] : "";
+  const guests = r.guests > 0 ? String(r.guests) : "";
   const keep = (rows: [string, string][]) => rows.filter(([, v]) => v.trim() !== "");
 
   const details = keep([
-    ["Event", r.eventName], ["Date", date], ["Time", time], ["Number of guests", String(r.guests)],
-    ["Service", service], ["Location", quotationLocation(r)],
+    ["Date", date], ["Time", time], ["Estimated guests", guests], ["Preference", preference], ["Event address", r.address],
+    [subtotalLabel, money(q.food)],
   ]);
   const hi = `Hi ${firstName(r.customer.name)},`;
-  const intro = ["Thank you for considering Zaki Mediterranean Grill for your upcoming event.", "Please find attached your personalized catering quotation based on the following details:"];
-  const outro = ["Kindly review the attached quotation and reply to this email to confirm if you would like to proceed.", "I look forward to catering your event."];
+  const intro = ["Thank you for choosing Zaki! Your catering inquiry has been received.", "Your preliminary catering quotation is attached, based on the menu items and quantities you selected:"];
+  const outro = [
+    "This preliminary quotation is for estimation purposes only and is not a confirmed booking or payment commitment.",
+    "Our catering team will contact you personally to review your requirements, finalize your arrangements and confirm final pricing.",
+    "We look forward to catering your next gathering!",
+  ];
   const signature = [c.contactName, c.name, c.phone, c.email, c.web];
 
   const summary = keep([
-    ["Quotation reference", reference], ["Customer", r.customer.name], ["Company", r.customer.company],
+    ["Reference", reference], ["Customer", r.customer.name], ["Company", r.customer.company],
     ["Email", r.customer.email], ["Telephone", r.customer.phone], ["Event date and time", `${date} at ${time}`],
-    ["Number of guests", String(r.guests)], ["Service", service], ["Location", quotationLocation(r)],
-    [q.pending.length ? "Estimated quotation total" : "Quotation total", money(q.estimatedTotal)],
+    ["Estimated guests", guests], ["Preference", preference], ["Event address", r.address], ["Special requests", r.notes],
+    [subtotalLabel, money(q.food)],
   ]);
-  const internalNote = "The complete quotation is attached. Replying to this email writes to the customer.";
+  const internalNote = "The preliminary quotation sent to the customer is attached. Replying to this email writes to the customer.";
 
   return {
     customer: {
       to: r.customer.email, replyTo: quotationEmailConfig.cateringInbox,
-      subject: `Your Zaki Catering Quotation \u2013 ${date}`,
+      subject: `Your Zaki Preliminary Catering Quotation \u2013 ${date}`,
       html: layout([p(esc(hi)), ...intro.map((t) => p(esc(t))), facts(details), ...outro.map((t) => p(esc(t))),
         `<p style="margin:18px 0 0">Best,</p><p style="margin:10px 0 0;line-height:1.5"><strong style="color:#2b593d">${esc(signature[0] ?? "")}</strong><br>${signature.slice(1).map(esc).join("<br>")}</p>`].join("")),
       text: [hi, ...intro, plain(details), ...outro, ["Best,", "", ...signature].join("\n")].join("\n\n"),
     },
     internal: {
       to: quotationEmailConfig.cateringInbox, replyTo: r.customer.email,
-      subject: `New Catering Request | ${r.customer.name} | ${date}`,
-      html: layout([`<p style="margin:0 0 14px;font-size:17px;font-weight:bold;color:#2b593d">New catering quotation request</p>`, facts(summary), p(esc(internalNote))].join("")),
-      text: ["New catering quotation request", plain(summary), internalNote].join("\n\n"),
+      subject: `New Catering Inquiry | ${r.customer.name} | ${date}`,
+      html: layout([`<p style="margin:0 0 14px;font-size:17px;font-weight:bold;color:#2b593d">New catering inquiry</p>`, facts(summary), p(esc(internalNote))].join("")),
+      text: ["New catering inquiry", plain(summary), internalNote].join("\n\n"),
     },
   };
 }

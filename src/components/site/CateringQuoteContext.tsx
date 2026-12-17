@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { CateringStyleId } from "@/data/catering";
 import { emptyQuoteRequest, newQuotationReference, setLineQuantity, type QuoteRequest } from "@/lib/catering-quote";
 
-export type VerifiedDistance = { miles: number; verifiedAddress: string };
 type View = "build" | "quote" | "sent";
 type Issued = { reference: string; requestId: string; createdAt: string };
 
@@ -10,9 +9,6 @@ type Ctx = {
   request: QuoteRequest;
   update: (patch: Partial<QuoteRequest>) => void;
   setQuantity: (lineId: string, quantity: number) => void;
-  /** Set only by a verified driving-route lookup; cleared whenever the address changes. */
-  distance: VerifiedDistance | null;
-  setDistance: (d: VerifiedDistance | null) => void;
   tab: CateringStyleId;
   /** The ordering interface stays hidden until a category card is pressed. */
   opened: boolean;
@@ -33,7 +29,6 @@ const CateringQuoteContext = createContext<Ctx | null>(null);
 /** One shared quotation state for the builder, the quotation and the confirmation, so moving between them never loses anything. */
 export function CateringQuoteProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<QuoteRequest>(emptyQuoteRequest);
-  const [distance, setDistance] = useState<VerifiedDistance | null>(null);
   const [tab, setTab] = useState<CateringStyleId>("boxed-meals");
   const [opened, setOpened] = useState(false);
   const [view, setView] = useState<View>("build");
@@ -42,7 +37,7 @@ export function CateringQuoteProvider({ children }: { children: ReactNode }) {
   useEffect(() => { window.scrollTo({ top: 0 }); }, [view]);
 
   const value: Ctx = {
-    request, distance, setDistance, tab, opened, view, issued, trap, setTrap,
+    request, tab, opened, view, issued, trap, setTrap,
     update: (patch) => setRequest((prev) => ({ ...prev, ...patch })),
     setQuantity: (id, quantity) => setRequest((prev) => ({ ...prev, cart: setLineQuantity(prev.cart, id, quantity) })),
     openTab: (next, scroll) => {
@@ -62,7 +57,7 @@ export function CateringQuoteProvider({ children }: { children: ReactNode }) {
     editOrder: () => setView("build"),
     setReference: (reference) => setIssued((prev) => (prev ? { ...prev, reference } : prev)),
     finish: (reference) => { setIssued((prev) => (prev ? { ...prev, reference } : prev)); setView("sent"); },
-    reset: () => { setRequest(emptyQuoteRequest()); setDistance(null); setIssued(null); setTrap(""); setTab("boxed-meals"); setOpened(false); setView("build"); },
+    reset: () => { setRequest(emptyQuoteRequest()); setIssued(null); setTrap(""); setTab("boxed-meals"); setOpened(false); setView("build"); },
   };
   return <CateringQuoteContext.Provider value={value}>{children}</CateringQuoteContext.Provider>;
 }

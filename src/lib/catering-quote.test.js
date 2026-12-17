@@ -1,16 +1,14 @@
 import { expect, test } from "bun:test";
 import { cateringProducts, veggiePlatterAppetizers } from "../data/catering";
-import { deliveryFeeFor } from "./catering-delivery";
 import {
-  cateringQuoteConfig, computeQuote, emptyQuoteRequest, eventInstant, foodSubtotal, lineId, minimumShortfall, orderBlockers, quoteBlockers,
-  quoteLines, quoteRequestSchema, resolveLine, setLineQuantity, shortfallMessage,
+  computeQuote, emptyQuoteRequest, eventInstant, foodSubtotal, importantInformation, lineId, quoteBlockers,
+  quoteLines, quoteRequestSchema, resolveLine, setLineQuantity, subtotalLabel,
 } from "./catering-quote";
 
 const price = (id, opt) => cateringProducts.find((p) => p.id === id).options.find((o) => o.id === opt).price;
 const now = new Date("2026-12-16T17:00:00Z"); // noon in Columbus
 const valid = (patch = {}) => ({
-  ...emptyQuoteRequest(), cart: { "tray-grilled-chicken:full": 2 }, guests: 10, eventDate: "2026-12-21", eventTime: "12:00",
-  service: "pickup", pickupLocation: "worthington", disposables: "yes",
+  ...emptyQuoteRequest(), cart: { "tray-grilled-chicken:full": 2 }, eventDate: "2026-12-21", eventTime: "12:00",
   customer: { name: "Sara Lee", company: "", email: "sara@example.com", phone: "614-555-0100" }, ...patch,
 });
 
@@ -71,64 +69,34 @@ test("Unknown products, options and quantities never enter an order", () => {
   expect(setLineQuantity({ "tray-hummus:full": 2 }, "tray-hummus:full", 0)).toEqual({});
 });
 
-test("The only minimum is $200 of food; any positive number of guests may order", () => {
-  expect(orderBlockers({ cart: { "zaki-chicken-bowl:each": 10, "pita-bread:full": 1 } })).toEqual(["Add $20.00 more to meet our $200 minimum catering order."]);
-  expect(quoteBlockers(valid({ guests: 4, cart: { "tray-grilled-chicken:full": 2 } }), now)).toEqual([]);
-  expect(quoteBlockers(valid({ guests: 1 }), now)).toEqual([]);
-  expect(quoteBlockers(valid({ guests: 40, cart: { "tray-grilled-chicken:full": 1, "tray-falafel:full": 1 } }), now)).toEqual(["Add $10.00 more to meet our $200 minimum catering order."]);
-  expect(quoteBlockers(valid({ guests: 0 }), now)).toEqual(["Enter the number of guests."]);
-  expect(emptyQuoteRequest().guests).toBe(0);
-  expect(minimumShortfall({ "tray-grilled-chicken:full": 1, "tray-lamb-gyro:half": 1 })).toBe(30);
-  expect(shortfallMessage(35)).toBe("Add $35.00 more to meet our $200 minimum catering order.");
+test("Any order with at least one item may be submitted: no minimum value, quantity or guest count", () => {
+  expect(quoteBlockers(valid({ cart: { "pita-bread:piece": 1 } }), now)).toEqual([]); // $1.00
+  expect(quoteBlockers(valid({ cart: { "zaki-chicken-bowl:each": 1 } }), now)).toEqual([]);
+  expect(quoteBlockers(valid({ cart: { "tray-grilled-chicken:full": 40, "tray-lamb-gyro:full": 40 } }), now)).toEqual([]);
+  for (const guests of [0, 1, 4, 500]) expect(quoteBlockers(valid({ guests }), now)).toEqual([]);
+  expect(quoteBlockers(valid({ cart: {} }), now)).toEqual(["Select at least one catering item."]);
 });
 
-test("Warming kits never count toward the $200 food minimum", () => {
-  const r = valid({ cart: { "tray-grilled-chicken:full": 1, "tray-falafel:full": 1 }, warmingKits: 3 });
-  expect(quoteBlockers(r, now)).toEqual(["Add $10.00 more to meet our $200 minimum catering order."]);
-  expect(computeQuote(r, null).equipment).toBe(45);
+test("Only the selected food is calculated: no delivery, service charge, tax, deposit or payable total", () => {
+  const q = computeQuote(valid({ service: "delivery", address: "1739 N High St, Columbus, OH 43210", guests: 12, cart: { "zaki-chicken-bowl:each": 2, "falafel-bowl:each": 2, "tray-grilled-chicken:full": 1, "tray-lamb-gyro:full": 1 } }));
+  expect(Object.keys(q).sort()).toEqual(["food", "lines"]);
+  expect(q.food).toBe(288);
+  expect(computeQuote(valid({ cart: { "pita-bread:piece": 3 } })).food).toBe(3);
+  expect(subtotalLabel).toBe("Estimated Food Subtotal");
 });
 
-test("Delivery fees follow the approved distance table", () => {
-  const fee = (m) => deliveryFeeFor(m);
-  expect([0.5, 5, 5.1, 10, 10.1, 15, 15.1, 20].map((m) => fee(m).fee)).toEqual([35, 35, 45, 45, 55, 55, 65, 65]);
-  expect(fee(20.1).status).toBe("custom");
-  expect(fee(null).status).toBe("pending");
-});
-
-test("Pickup has no delivery charge; unverified delivery stays pending and adds nothing", () => {
-  expect(computeQuote(valid(), null)).toMatchObject({ delivery: { kind: "pickup" }, food: 220, serviceCharge: 39.6, estimatedTotal: 259.6 });
-  const d = computeQuote(valid({ service: "delivery" }), null);
-  expect(d.estimatedTotal).toBe(259.6);
-  expect(d.pending).toContain("Delivery fee pending confirmation");
-  expect(computeQuote(valid({ service: "delivery" }), 7).estimatedTotal).toBe(304.6);
-  expect(computeQuote(valid({ service: "staffed" }), 3).pending).toContain("Staffed catering service: quoted separately");
-});
-
-test("18% catering service charge applies to every order meeting the $200 food minimum, on the food subtotal only", () => {
-  const cart = { "tray-grilled-chicken:full": 2 };
-  for (const guests of [1, 6, 10, 250]) for (const service of ["pickup", "delivery", "staffed"]) expect(computeQuote(valid({ guests, service, cart }), 7).serviceCharge).toBe(39.6);
-  expect(computeQuote(valid({ cart, warmingKits: 4, service: "delivery" }), 18).serviceCharge).toBe(39.6); // kits and delivery are never charged on
-  expect(computeQuote(valid({ cart: { "tray-grilled-chicken:full": 1 } }), null).serviceCharge).toBe(0); // below the minimum no quotation is issued
-  expect(cateringQuoteConfig.serviceCharge.label).toBe("Catering Service Charge (18%)");
-  const q = computeQuote(valid({ guests: 12, cart: { "tray-hummus:half": 1, "tray-baba-ganoush:half": 1, "tray-basmati-rice:half": 1, "tray-grape-leaves:half": 1, "tray-falafel:full": 1, "tray-zaki-salad:half": 1 } }), null);
-  expect(q.food).toBe(246);
-  expect(q.serviceCharge).toBe(44.28);
-  expect(q.estimatedTotal).toBe(290.28);
-});
-
-test("Owner's example ZQ-261216-BYPT: $288.00 food for 5 guests on pickup totals $339.84", () => {
-  const q = computeQuote(valid({ guests: 5, service: "pickup", cart: { "zaki-chicken-bowl:each": 2, "falafel-bowl:each": 2, "tray-grilled-chicken:full": 1, "tray-lamb-gyro:full": 1 } }), null);
-  expect(q).toMatchObject({ food: 288, serviceCharge: 51.84, delivery: { kind: "pickup" }, estimatedTotal: 339.84, deposit: 169.92 });
-});
-
-test("50% deposit only when the order exceeds $300; sales tax is never guessed", () => {
-  expect(computeQuote(valid({ cart: { "tray-grilled-chicken:full": 2, "tray-falafel:full": 1 } }), null)).toMatchObject({ estimatedTotal: 354, deposit: 177, tax: null });
-  expect(computeQuote(valid(), null)).toMatchObject({ estimatedTotal: 259.6, deposit: null });
-  expect(computeQuote(valid({ cart: { "tray-grilled-chicken:full": 2, "tray-falafel:full": 1 }, warmingKits: 1 }), null)).toMatchObject({ estimatedTotal: 369, deposit: 184.5 });
+test("The fine print is the owner's approved wording", () => {
+  expect(importantInformation.title).toBe("Important Information");
+  expect(importantInformation.paragraphs).toEqual([
+    "This preliminary quotation is based on your selected menu items and quantities and is provided for estimation purposes only. Final pricing and arrangements are subject to confirmation based on the number of guests, event requirements, location, delivery distance and availability.",
+    "Applicable sales tax, an 18% service charge, delivery charges and any additional services or equipment requirements will be confirmed in the final quotation.",
+    "Our catering team will contact you personally to review your requirements, finalize your arrangements and confirm any applicable payment or deposit terms.",
+    "Submission of this inquiry does not constitute a confirmed booking or payment commitment.",
+  ]);
 });
 
 test("Same-day requests are accepted for future times; only past dates and times are refused", () => {
-  const at = (eventDate, eventTime, guests = 25) => quoteBlockers(valid({ eventDate, eventTime, guests }), now); // now = Dec 16, noon in Columbus, a holiday-period date
+  const at = (eventDate, eventTime) => quoteBlockers(valid({ eventDate, eventTime }), now); // now = Dec 16, noon in Columbus
   expect(at("2026-12-16", "12:01")).toEqual([]);
   expect(at("2026-12-16", "18:00")).toEqual([]);
   expect(at("2026-12-16", "12:00")).toEqual(["The event date and time must be in the future."]);
@@ -136,16 +104,16 @@ test("Same-day requests are accepted for future times; only past dates and times
   expect(eventInstant("2026-07-01", "12:00")).toBe(Date.parse("2026-07-01T16:00:00Z"));
 });
 
-test("Service details and customer details are required", () => {
-  expect(quoteBlockers(valid({ pickupLocation: "" }), now)).toEqual(["Choose a pickup location."]);
-  expect(quoteBlockers(valid({ service: "delivery" }), now)).toContain("Delivery address is required.");
-  expect(quoteBlockers(valid({ service: "staffed" }), now)).toContain("Event address is required.");
-  expect(quoteBlockers(valid({ disposables: null }), now)).toEqual(["Tell us whether you would like complimentary disposables."]);
+test("Name, email, telephone, event date and time are required; guests, address, preference and requests are optional", () => {
   expect(quoteBlockers(valid({ customer: { name: "", company: "", email: "nope", phone: "12" } }), now)).toEqual(["Full name is required.", "A valid email address is required.", "A valid telephone number is required."]);
+  expect(quoteBlockers(valid({ eventDate: "", eventTime: "" }), now)).toEqual(["Choose an event date.", "Choose an event time."]);
+  expect(quoteBlockers(valid({ guests: 0, service: null, address: "", notes: "" }), now)).toEqual([]);
+  expect(quoteRequestSchema.safeParse(valid()).success).toBe(true);
+  expect(quoteRequestSchema.safeParse(valid({ service: "delivery", address: "Somewhere in Dublin", guests: 30 })).success).toBe(true);
 });
 
 test("Server input never accepts client-supplied prices or totals", () => {
   const parsed = quoteRequestSchema.parse({ ...valid(), unitPrice: 1, estimatedTotal: 5, cart: { "tray-grilled-chicken:full": 2 } });
   expect(Object.keys(parsed)).not.toContain("estimatedTotal");
-  expect(computeQuote(parsed, null).food).toBe(220);
+  expect(computeQuote(parsed).food).toBe(220);
 });

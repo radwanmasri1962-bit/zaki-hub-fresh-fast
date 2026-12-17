@@ -1,6 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, setCharacterSpacing, type PDFFont, type PDFImage, type PDFPage, type RGB } from "pdf-lib";
 import { quotationLogoPng, quotationQrPng } from "./catering-quotation-assets";
-import type { PanelLine, QuotationContent } from "./catering-quotation-doc";
+import type { QuotationContent } from "./catering-quotation-doc";
 
 /* A4 portrait, laid out to the owner's approved master quotation (same proportions, type sizes and colours). */
 const W = 595.28, H = 841.89, M = 34, R = W - M, CW = R - M;
@@ -17,7 +17,7 @@ export async function renderQuotationPdf(c: QuotationContent): Promise<Uint8Arra
   const regular = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const logo = await pdf.embedPng(quotationLogoPng), qr = await pdf.embedPng(quotationQrPng);
   const made = new Date(c.createdAt);
-  pdf.setTitle(`Zaki Catering Quotation ${c.reference}`);
+  pdf.setTitle(`Zaki Preliminary Catering Quotation ${c.reference}`);
   pdf.setAuthor("Zaki Mediterranean Grill");
   pdf.setCreator("Zaki Mediterranean Grill");
   pdf.setProducer("Zaki Mediterranean Grill");
@@ -82,7 +82,9 @@ export async function renderQuotationPdf(c: QuotationContent): Promise<Uint8Arra
   let y = newPage();
   image(logo, M, H - 77, 89, 43);
   c.company.forEach((s, i) => text(s, M, H - 88 - i * 12, 7.6, i === 0 ? bold : regular, i === 0 ? ink : grey));
-  text("QUOTATION", R, H - 56, 25, bold, green, "right");
+  // The heading is sized to stay clear of the logo on its left.
+  const titleSize = Math.min(25, 25 * (R - M - 89 - 24) / width(clean(c.title), bold, 25));
+  text(c.title, R, H - 56, titleSize, bold, green, "right");
   c.meta.forEach(([k, v], i) => {
     text(k, R - 104, H - 75 - i * 13.5, 7.6, regular, grey, "right");
     text(v, R, H - 75 - i * 13.5, 7.6, regular, ink, "right");
@@ -114,11 +116,11 @@ export async function renderQuotationPdf(c: QuotationContent): Promise<Uint8Arra
     line(M, R, y, 0.6);
   }
 
-  /* ---- Notes on the left, financial summary on the right ---- */
+  /* ---- Notes on the left, estimated food subtotal on the right ---- */
   const sumX = R - 240, leftW = sumX - M - 28;
   const notes = c.notes.flatMap((n) => wrap(n, regular, 7.6, leftW));
   const leftH = (c.vegetarian ? 46 : 0) + 12 + notes.length * 11;
-  const rightH = c.summary.length * 15.5 + 25 + (c.deposit ? 16 : 0);
+  const rightH = 25;
   if (y - 24 - Math.max(leftH, rightH) < FLOOR) y = newPage(); else y -= 24;
   const blockTop = y;
   let ly = blockTop;
@@ -130,40 +132,23 @@ export async function renderQuotationPdf(c: QuotationContent): Promise<Uint8Arra
   }
   text("ORDER NOTES", M, ly - 8, 7.6, bold);
   notes.forEach((s, i) => text(s, M, ly - 19 - i * 11, 7.6));
-  let ry = blockTop;
-  for (const [k, v] of c.summary) {
-    text(k, sumX + 6, ry - 9, 7.6);
-    text(v, colAmount, ry - 9, 7.6, regular, ink, "right");
-    ry -= 15.5;
-    line(sumX, R, ry, 0.4);
-  }
-  box(sumX, ry - 25, 240, 20, green);
-  text(c.totalLabel, sumX + 12, ry - 19, 10, bold, white);
-  text(c.total, colAmount, ry - 19.5, 12.5, bold, white, "right");
-  if (c.deposit) {
-    text(c.deposit[0], sumX + 6, ry - 37, 7.6, bold, green);
-    text(c.deposit[1], colAmount, ry - 37, 7.6, bold, green, "right");
-  }
+  box(sumX, blockTop - 22, 240, 22, green);
+  text(c.totalLabel, sumX + 10, blockTop - 14.5, 8.6, bold, white);
+  text(c.total, colAmount, blockTop - 15.5, 12.5, bold, white, "right");
   y = blockTop - Math.max(leftH, rightH);
 
-  /* ---- Delivery or pickup panel and payment panel ---- */
-  const lay = (lines: PanelLine[]) => {
-    const out: { t: string; bold: boolean; y: number }[] = [];
-    let at = 27;
-    for (const l of lines) {
-      if (l.gapBefore) at += 6;
-      for (const t of wrap(l.text, l.bold ? bold : regular, 7.4, COL - 16)) { out.push({ t, bold: !!l.bold, y: at }); at += 11; }
-    }
-    return { out, height: at };
-  };
-  const info = [{ x: M, title: c.service.title, ...lay(c.service.lines) }, { x: M + COL + GAP, title: "PAYMENT & CONFIRMATION", ...lay(c.payment) }];
-  const infoH = Math.max(89, ...info.map((p) => p.height));
-  if (y - 22 - infoH < FLOOR) y = newPage(); else y -= 22;
-  for (const p of info) {
-    page.drawRectangle({ x: p.x, y: y - infoH, width: COL, height: infoH, borderColor: rule, borderWidth: 0.9 });
-    text(p.title, p.x + 8, y - 13, 7.8, bold, green);
-    p.out.forEach((l) => text(l.t, p.x + 8, y - l.y, 7.4, l.bold ? bold : regular));
-  }
+  /* ---- Important information: small, quiet fine print beneath the subtotal ---- */
+  const fine: { t: string; y: number }[] = [];
+  let at = 27;
+  c.important.paragraphs.forEach((para, i) => {
+    if (i > 0) at += 5;
+    for (const t of wrap(para, regular, 7, CW - 20)) { fine.push({ t, y: at }); at += 10; }
+  });
+  const fineH = at;
+  if (y - 20 - fineH < FLOOR) y = newPage(); else y -= 20;
+  page.drawRectangle({ x: M, y: y - fineH, width: CW, height: fineH, borderColor: rule, borderWidth: 0.9 });
+  text(c.important.title.toUpperCase(), M + 10, y - 13, 7.8, bold, green);
+  fine.forEach((l) => text(l.t, M + 10, y - l.y, 7, regular, grey));
 
   /* ---- Branded footer and page numbers on every page ---- */
   const pages = pdf.getPages();

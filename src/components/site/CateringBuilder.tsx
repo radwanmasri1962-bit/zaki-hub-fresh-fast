@@ -1,15 +1,11 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { AlertCircle, CheckCircle2, ChevronUp, FileText, Loader2, MapPin, Trash2, UtensilsCrossed, Users } from "lucide-react";
+import { ChevronUp, FileText, Trash2, UtensilsCrossed, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { cateringAllergenNotice, cateringGroups, cateringProducts, cateringStyles, warmingKit, type CateringProduct, type CateringStyleId } from "@/data/catering";
-import { locations } from "@/data/locations";
-import { verifyDeliveryAddress } from "@/lib/catering-address.functions";
+import { cateringAllergenNotice, cateringGroups, cateringProducts, cateringStyles, type CateringProduct, type CateringStyleId } from "@/data/catering";
 import {
-  availabilityNotice, cateringQuoteConfig as config, computeQuote, deliveryText, formatEventDate, lineId, localDate, minimumShortfall, money,
-  quoteBlockers, serviceLabels, shortfallMessage, type QuoteRequest, type ServiceId,
+  availabilityNotice, cateringQuoteConfig as config, computeQuote, formatEventDate, lineId, localDate, money,
+  quoteBlockers, serviceLabels, subtotalLabel, type ServiceId,
 } from "@/lib/catering-quote";
 import { useCateringQuote } from "./CateringQuoteContext";
 import { QuantityControl } from "./QuantityControl";
@@ -91,7 +87,6 @@ function Menu() {
             </button>
           ))}
         </div>
-        <p data-testid="minimum-order" className="text-sm font-semibold text-primary">Minimum catering food order: {money(config.minFoodSubtotal)}</p>
       </div>
       <div id="catering-menu-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-5 space-y-7">
         {cateringGroups[tab].map((g) => (
@@ -122,25 +117,17 @@ function ExtraPita() {
 }
 
 function OrderSummary() {
-  const { request, distance, setQuantity, update } = useCateringQuote();
+  const { request, setQuantity } = useCateringQuote();
   const [open, setOpen] = useState(false);
-  const q = computeQuote(request, distance?.miles ?? null);
-  const shortBy = minimumShortfall(request.cart);
-  const Row = ({ k, v, id, strong }: { k: string; v: string; id?: string; strong?: boolean }) => (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
-      <dt className={strong ? "font-semibold" : ""}>{k}</dt>
-      <dd data-testid={id} className={`text-right tabular-nums ${strong ? "text-base font-bold text-primary" : "font-semibold"}`}>{v}</dd>
-    </div>
-  );
+  const q = computeQuote(request);
   return (
     <aside aria-labelledby="order-summary-heading" className="z-20 h-fit rounded-xl border border-border bg-cream p-4 shadow-card max-lg:sticky max-lg:bottom-3 max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:sticky lg:top-24 lg:p-5 lg:shadow-none">
       <button type="button" aria-expanded={open} aria-controls="order-summary-body" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 text-left lg:pointer-events-none">
-        <h3 id="order-summary-heading" className="text-lg text-primary">Your Order</h3>
-        <span className="flex items-center gap-2 text-sm font-bold text-primary lg:hidden">Food {money(q.food)}<ChevronUp className={`h-4 w-4 transition-transform ${open ? "" : "rotate-180"}`} aria-hidden /></span>
+        <h3 id="order-summary-heading" className="text-lg text-primary">Your Selection</h3>
+        <span className="flex items-center gap-2 text-sm font-bold text-primary lg:hidden">{money(q.food)}<ChevronUp className={`h-4 w-4 transition-transform ${open ? "" : "rotate-180"}`} aria-hidden /></span>
       </button>
-      {shortBy > 0 && q.lines.length > 0 && !open && <p className="mt-1 text-xs text-destructive lg:hidden">{shortfallMessage(shortBy)}</p>}
       <div id="order-summary-body" className={`${open ? "block" : "hidden"} max-h-[60vh] overflow-y-auto lg:block lg:max-h-[calc(100vh-8rem)]`}>
-        {q.lines.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Nothing added yet. Choose your food to see your subtotal.</p> : (
+        {q.lines.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Nothing added yet. Choose your food to see your estimated subtotal.</p> : (
           <ul data-testid="summary-lines" className="mt-2 divide-y divide-border border-y border-border text-sm">
             {q.lines.map((l) => (
               <li key={l.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 py-2.5">
@@ -153,60 +140,28 @@ function OrderSummary() {
             ))}
           </ul>
         )}
-        <dl className="mt-3 space-y-1.5 text-sm" aria-live="polite">
-          <Row k="Food subtotal" v={money(q.food)} id="summary-food" />
-          {q.serviceCharge > 0 && <Row k={config.serviceCharge.label} v={money(q.serviceCharge)} id="summary-service-charge" />}
-          {q.equipment > 0 && (
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-2">
-              <dt>Warming kits × {request.warmingKits}</dt>
-              <dd data-testid="summary-equipment" className="text-right font-semibold tabular-nums">{money(q.equipment)}</dd>
-              <button type="button" aria-label="Remove warming kits" onClick={() => update({ warmingKits: 0 })} className="text-destructive"><Trash2 className="h-3.5 w-3.5" aria-hidden /></button>
-            </div>
-          )}
-          {q.delivery && <Row k={q.delivery.kind === "staffed" ? "Staffed service" : "Delivery"} v={deliveryText(q.delivery)} id="summary-delivery" />}
-          {q.lines.length > 0 && <div className="border-t border-border pt-2"><Row k="Estimated total" v={money(q.estimatedTotal)} id="summary-total" strong /></div>}
-          {q.deposit != null && <Row k="Deposit to confirm (50%)" v={money(q.deposit)} id="summary-deposit" />}
+        <dl className="mt-3 text-sm" aria-live="polite">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+            <dt className="font-semibold">{subtotalLabel}</dt>
+            <dd data-testid="summary-food" className="text-right text-base font-bold tabular-nums text-primary">{money(q.food)}</dd>
+          </div>
         </dl>
-        {q.lines.length > 0 && shortBy > 0 && <p role="status" data-testid="minimum-message" className="mt-3 flex gap-2 rounded-lg bg-white p-2.5 text-xs font-medium text-destructive"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />{shortfallMessage(shortBy)}</p>}
-        {q.lines.length > 0 && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Prices exclude applicable taxes. Final pricing is confirmed by our catering team.</p>}
+        {q.lines.length > 0 && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Food only. Our catering team will confirm final pricing and arrangements with you personally.</p>}
       </div>
     </aside>
   );
 }
 
 function EventDetails() {
-  const { request: r, update, distance, setDistance } = useCateringQuote();
-  const verifyFn = useServerFn(verifyDeliveryAddress);
-  const [verifyError, setVerifyError] = useState("");
-  const verify = useMutation({
-    mutationFn: (a: QuoteRequest["address"]) => verifyFn({ data: a }),
-    onSuccess: (res) => {
-      if (res.ok) { setVerifyError(""); setDistance({ miles: res.miles, verifiedAddress: res.formattedAddress }); }
-      else setVerifyError(`${res.message} Delivery fee pending confirmation.`);
-    },
-    onError: () => setVerifyError("We couldn't calculate the distance right now. Delivery fee pending confirmation."),
-  });
-  const a = r.address;
-  const setAddress = (patch: Partial<QuoteRequest["address"]>) => { setVerifyError(""); setDistance(null); update({ address: { ...a, ...patch } }); };
-  const canVerify = a.street.trim().length >= 3 && a.city.trim().length >= 2 && /^[A-Za-z]{2}$/.test(a.state) && /^\d{5}(-\d{4})?$/.test(a.zip.trim());
-  const fee = computeQuote(r, distance?.miles ?? null).delivery;
-  const service = (id: ServiceId, hint: string) => (
-    <label key={id} className={choice}><input type="radio" name="service" checked={r.service === id} onChange={() => update({ service: id })} className={radio} /><span><span className="font-semibold">{serviceLabels[id]}</span><span className="block text-muted-foreground">{hint}</span></span></label>
+  const { request: r, update } = useCateringQuote();
+  const preference = (id: ServiceId | null, label: string) => (
+    <label key={label} className={choice}><input type="radio" name="service" checked={r.service === id} onChange={() => update({ service: id })} className={radio} /><span className="font-semibold">{label}</span></label>
   );
-  const yesNo = (name: string, value: boolean | null, set: (v: boolean) => void, yes: string, no: string, yesFirst: boolean) => {
-    const opt = (v: boolean) => <label key={String(v)} className={choice}><input type="radio" name={name} checked={value === v} onChange={() => set(v)} className={radio} /><span className="font-semibold">{v ? yes : no}</span></label>;
-    return <div className="mt-2 grid grid-cols-2 gap-2 sm:max-w-md">{yesFirst ? [opt(true), opt(false)] : [opt(false), opt(true)]}</div>;
-  };
   return (
     <section aria-labelledby="event-details-heading" className="rounded-xl bg-background p-4 md:p-6">
-      <h3 id="event-details-heading" className="text-xl font-bold text-primary md:text-2xl">Complete Your Event Details</h3>
+      <h3 id="event-details-heading" className="text-xl font-bold text-primary md:text-2xl">Your Event</h3>
       <div className="mt-4 space-y-6">
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="min-w-0">
-            <p id="guests-label" className={`${legend} flex items-center gap-2`}><Users className="h-4 w-4" aria-hidden />Number of guests</p>
-            <input aria-labelledby="guests-label" inputMode="numeric" placeholder="e.g. 8" value={r.guests > 0 ? String(r.guests) : ""}
-              onChange={(e) => update({ guests: Math.min(config.maxGuests, Number(e.target.value.replace(/\D/g, "").slice(0, 4)) || 0) })} className={`${input} mt-1.5 max-w-44`} />
-          </div>
           <Field id="event-date" text="Event date">
             <input id="event-date" type="date" min={localDate(new Date())} value={r.eventDate} onChange={(e) => update({ eventDate: e.target.value })} className={input} suppressHydrationWarning />
             <p data-testid="event-weekday" className="mt-1 min-h-4 text-xs font-medium text-primary">{formatEventDate(r.eventDate)}</p>
@@ -214,77 +169,30 @@ function EventDetails() {
           <Field id="event-time" text="Event time">
             <input id="event-time" type="time" value={r.eventTime} onChange={(e) => update({ eventTime: e.target.value })} className={input} />
           </Field>
+          <div className="min-w-0">
+            <label htmlFor="event-guests" className={`${legend} flex items-center gap-2`}><Users className="h-4 w-4" aria-hidden /><span>Estimated guests<span className="font-normal text-muted-foreground"> (optional)</span></span></label>
+            <input id="event-guests" inputMode="numeric" placeholder="e.g. 8" value={r.guests > 0 ? String(r.guests) : ""}
+              onChange={(e) => update({ guests: Math.min(config.maxGuests, Number(e.target.value.replace(/\D/g, "").slice(0, 4)) || 0) })} className={`${input} mt-1.5`} />
+          </div>
         </div>
 
         <p data-testid="availability-notice" className="-mt-3 text-xs text-muted-foreground">{availabilityNotice}</p>
-        <Field id="event-name" text="Event name" optional><input id="event-name" maxLength={120} value={r.eventName} onChange={(e) => update({ eventName: e.target.value })} placeholder="Team lunch, graduation party" className={`${input} sm:max-w-md`} /></Field>
 
         <fieldset>
-          <legend className={legend}>How would you like your catering?</legend>
+          <legend className={legend}>Pickup or delivery?<span className="font-normal text-muted-foreground"> (optional)</span></legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-3">
-            {service("delivery", "Delivered ready to serve.")}
-            {service("pickup", "Collect from a Zaki location.")}
-            {service("staffed", "Service and cleanup. Quoted separately.")}
+            {preference("pickup", serviceLabels.pickup)}
+            {preference("delivery", serviceLabels.delivery)}
+            {preference(null, "Not sure yet")}
           </div>
         </fieldset>
 
-        {(r.service === "delivery" || r.service === "staffed") && (
-          <div className="grid gap-3 sm:grid-cols-6">
-            <div className="sm:col-span-4"><Field id="addr-street" text={r.service === "delivery" ? "Delivery address" : "Event address"}><input id="addr-street" autoComplete="address-line1" maxLength={120} value={a.street} onChange={(e) => setAddress({ street: e.target.value })} className={input} /></Field></div>
-            <div className="sm:col-span-2"><Field id="addr-unit" text="Suite or floor" optional><input id="addr-unit" autoComplete="address-line2" maxLength={60} value={a.unit} onChange={(e) => setAddress({ unit: e.target.value })} className={input} /></Field></div>
-            <div className="sm:col-span-3"><Field id="addr-city" text="City"><input id="addr-city" autoComplete="address-level2" maxLength={60} value={a.city} onChange={(e) => setAddress({ city: e.target.value })} className={input} /></Field></div>
-            <div className="sm:col-span-1"><Field id="addr-state" text="State"><input id="addr-state" autoComplete="address-level1" maxLength={2} value={a.state} onChange={(e) => setAddress({ state: e.target.value.toUpperCase() })} className={input} /></Field></div>
-            <div className="sm:col-span-2"><Field id="addr-zip" text="ZIP code"><input id="addr-zip" autoComplete="postal-code" inputMode="numeric" maxLength={10} value={a.zip} onChange={(e) => setAddress({ zip: e.target.value })} className={input} /></Field></div>
-            {r.service === "delivery" ? (
-              <>
-                <div className="flex flex-col gap-2 sm:col-span-6 sm:flex-row sm:items-center">
-                  <Button type="button" variant="outline" disabled={!canVerify || verify.isPending || !!distance} onClick={() => verify.mutate(a)} className="h-auto min-h-11 shrink-0 px-5 py-2.5">
-                    {verify.isPending ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Calculating…</> : distance ? "Address Verified" : "Calculate Delivery Fee"}
-                  </Button>
-                  <p data-testid="address-status" role="status" className="min-w-0 text-sm">
-                    {distance ? <span className="flex items-start gap-1.5 text-primary"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{distance.verifiedAddress} · {distance.miles} mi · {fee ? deliveryText(fee) : ""}</span>
-                      : verifyError ? <span className="text-destructive">{verifyError}</span>
-                      : <span className="text-muted-foreground">Delivery fees: $35 up to 5 miles, $45 to 10, $55 to 15, $65 to 20. Beyond 20 miles is quoted separately.</span>}
-                  </p>
-                </div>
-                <div className="sm:col-span-6"><Field id="addr-notes" text="Delivery instructions" optional><textarea id="addr-notes" rows={2} maxLength={500} value={r.instructions} onChange={(e) => update({ instructions: e.target.value })} placeholder="Loading dock, parking, building access" className={input} /></Field></div>
-              </>
-            ) : (
-              <div className="sm:col-span-6"><Field id="service-requirements" text="Service requirements" optional><textarea id="service-requirements" rows={2} maxLength={1000} value={r.serviceRequirements} onChange={(e) => update({ serviceRequirements: e.target.value })} placeholder="Setup, serving staff, cleanup, timing" className={input} /><p className="mt-1 text-xs text-muted-foreground">Staffed catering is quoted separately by our catering team.</p></Field></div>
-            )}
-          </div>
-        )}
-        {r.service === "pickup" && (
-          <div>
-            <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Pickup location">
-              {locations.map((l) => (
-                <label key={l.id} className={choice}><input type="radio" name="pickup-location" checked={r.pickupLocation === l.id} onChange={() => update({ pickupLocation: l.id })} className={radio} /><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /><span><span className="font-semibold">{l.name}</span><span className="block text-muted-foreground">{l.address} {l.cityStateZip}</span></span></label>
-              ))}
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">Pickup has no delivery charge.</p>
-          </div>
-        )}
+        <Field id="event-address" text="Event address" optional>
+          <input id="event-address" autoComplete="street-address" maxLength={300} value={r.address} onChange={(e) => update({ address: e.target.value })} placeholder="Street, city and ZIP code" className={input} />
+        </Field>
 
-        <fieldset>
-          <legend className={legend}>Would you like disposable food warming kits?</legend>
-          <p className="mt-0.5 text-xs text-muted-foreground">{money(warmingKit.unitPrice)} per kit. {warmingKit.description}</p>
-          {yesNo("warming-kits", r.warmingKits > 0, (v) => update({ warmingKits: v ? Math.max(1, r.warmingKits) : 0 }), "Yes", "No", false)}
-          {r.warmingKits > 0 && (
-            <div className="mt-3 flex items-center gap-3">
-              <div className="w-36"><QuantityControl name="Warming kits" min={1} value={r.warmingKits} onChange={(n) => update({ warmingKits: Math.min(100, n) })} /></div>
-              <p data-testid="kits-total" className="text-sm font-semibold text-primary">{money(r.warmingKits * warmingKit.unitPrice)}</p>
-            </div>
-          )}
-        </fieldset>
-
-        <fieldset>
-          <legend className={legend}>Would you like complimentary plates, cutlery, napkins and serving utensils?</legend>
-          <p className="mt-0.5 text-xs text-muted-foreground">No additional charge.</p>
-          {yesNo("disposables", r.disposables == null ? null : r.disposables === "yes", (v) => update({ disposables: v ? "yes" : "no" }), "Yes, please", "No, thank you", true)}
-        </fieldset>
-
-        <Field id="order-notes" text="Allergies and special requests" optional>
-          <textarea id="order-notes" rows={3} maxLength={1000} value={r.notes} onChange={(e) => update({ notes: e.target.value })} placeholder="Please let us know about any food allergies, dietary requirements or special instructions." className={input} />
+        <Field id="order-notes" text="Special requests or additional information" optional>
+          <textarea id="order-notes" rows={3} maxLength={1000} value={r.notes} onChange={(e) => update({ notes: e.target.value })} placeholder="Allergies, dietary requirements, setup or anything else we should know." className={input} />
           <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{cateringAllergenNotice}</p>
         </Field>
       </div>
@@ -301,26 +209,26 @@ function CustomerDetails({ onView, errors }: { onView: () => void; errors: strin
       <h3 id="customer-heading" className="text-xl font-bold text-primary md:text-2xl">Your Information</h3>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Field id="cust-name" text="Full name"><input id="cust-name" autoComplete="name" required maxLength={100} value={c.name} onChange={(e) => set({ name: e.target.value })} className={input} /></Field>
-        <Field id="cust-company" text="Company or organization" optional><input id="cust-company" autoComplete="organization" maxLength={120} value={c.company} onChange={(e) => set({ company: e.target.value })} className={input} /></Field>
+        <Field id="cust-company" text="Company name" optional><input id="cust-company" autoComplete="organization" maxLength={120} value={c.company} onChange={(e) => set({ company: e.target.value })} className={input} /></Field>
         <Field id="cust-email" text="Email address"><input id="cust-email" type="email" autoComplete="email" required maxLength={255} value={c.email} onChange={(e) => set({ email: e.target.value })} className={input} /></Field>
         <Field id="cust-phone" text="Telephone number"><input id="cust-phone" type="tel" autoComplete="tel" required maxLength={30} value={c.phone} onChange={(e) => set({ phone: e.target.value })} className={input} /></Field>
       </div>
       <div aria-hidden className="absolute left-[-9999px] h-0 w-0 overflow-hidden"><label>Website<input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label></div>
       {errors.length > 0 && (
         <div data-testid="quote-blockers" role="alert" className="mt-5 rounded-lg border border-destructive/30 bg-white p-4 text-sm">
-          <p className="font-semibold text-destructive">Before we can prepare your quotation:</p>
+          <p className="font-semibold text-destructive">Just a few things before you continue:</p>
           <ul className="mt-1 list-disc space-y-1 pl-5">{errors.map((b) => <li key={b}>{b}</li>)}</ul>
         </div>
       )}
       <div className="mt-6 border-t border-border pt-5">
-        <Button type="button" onClick={onView} className="h-auto min-h-12 w-full px-8 py-3 text-base sm:w-auto"><FileText className="h-5 w-5" aria-hidden />View My Quotation</Button>
-        <p className="mt-2 text-xs text-muted-foreground">No payment is taken and nothing is sent until you choose to send your quotation request.</p>
+        <Button type="button" onClick={onView} className="h-auto min-h-12 w-full px-8 py-3 text-base sm:w-auto"><FileText className="h-5 w-5" aria-hidden />Review Your Selection</Button>
+        <p className="mt-2 text-xs text-muted-foreground">No payment is taken and nothing is sent until you submit your catering inquiry.</p>
       </div>
     </section>
   );
 }
 
-/** Choose Food → Complete Event Details → View Quotation, on one page with one live order summary. */
+/** Select items → review the selection and subtotal → enter details → submit, on one page with one live summary. */
 export function CateringBuilder() {
   const { request, opened, viewQuotation } = useCateringQuote();
   const [attempted, setAttempted] = useState(false);

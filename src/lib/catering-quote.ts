@@ -1,19 +1,13 @@
 import { z } from "zod";
-import { cateringProducts, warmingKit, type CateringProduct } from "@/data/catering";
-import { locations } from "@/data/locations";
-import { deliveryFeeFor, type DeliveryFee } from "./catering-delivery";
+import { cateringProducts, type CateringProduct } from "@/data/catering";
 
-/** Commercial rules managed by Zaki. Change values here only; every screen, the quotation and the server read them. */
+/**
+ * Catering is a simple inquiry: the site only adds up the selected food. There is no minimum order, guest count or notice period,
+ * and no delivery fee, service charge, tax or deposit is calculated here; the catering team confirms those personally.
+ */
 export const cateringQuoteConfig = {
   maxGuests: 2000,
-  /** The only minimum. Food only: excludes delivery, the service charge, taxes, equipment and service charges. There is no minimum guest count and no advance-notice rule. */
-  minFoodSubtotal: 200,
   maxQuantity: 500,
-  /** Mandatory on every order that meets the food minimum, whatever the guest count or service. Food subtotal only: never delivery, kits, tax or other fees. */
-  serviceCharge: { rate: 0.18, label: "Catering Service Charge (18%)" },
-  deposit: { rate: 0.5, aboveAmount: 300, basis: "estimated-total" as "estimated-total" | "food" },
-  /** null = not verified yet: sales tax is shown as pending, never as zero and never guessed. */
-  salesTaxRate: null as number | null,
   timeZone: "America/New_York",
 };
 
@@ -64,47 +58,36 @@ export function quoteLines(cart: QuoteCart): QuoteLine[] {
 }
 
 export const foodSubtotal = (cart: QuoteCart) => round2(quoteLines(cart).reduce((s, l) => s + l.total, 0));
-/** Food amount still needed to reach the minimum order (0 once met). */
-export const minimumShortfall = (cart: QuoteCart) => Math.max(0, round2(cateringQuoteConfig.minFoodSubtotal - foodSubtotal(cart)));
-export const shortfallMessage = (shortBy: number) => `Add ${money(shortBy)} more to meet our ${money(cateringQuoteConfig.minFoodSubtotal).replace(".00", "")} minimum catering order.`;
 
-/* ---------- Quotation request ---------- */
-export type ServiceId = "delivery" | "pickup" | "staffed";
-export const serviceLabels: Record<ServiceId, string> = { delivery: "Delivery & Drop-off", pickup: "Customer Pickup", staffed: "Staffed Catering" };
+/* ---------- Inquiry request ---------- */
+export type ServiceId = "delivery" | "pickup";
+export const serviceLabels: Record<ServiceId, string> = { delivery: "Delivery", pickup: "Pickup" };
 
 export type QuoteRequest = {
   cart: QuoteCart;
-  /** 0 = not entered yet. */
-  guests: number; eventName: string; eventDate: string; eventTime: string;
+  /** Optional: 0 = not given. */
+  guests: number; eventDate: string; eventTime: string;
+  /** Optional preference only; nothing is priced or assigned from it. */
   service: ServiceId | null;
-  address: { street: string; unit: string; city: string; state: string; zip: string };
-  instructions: string;
-  pickupLocation: string;
-  serviceRequirements: string;
-  warmingKits: number;
-  disposables: "yes" | "no" | null;
+  /** Optional, free text. */
+  address: string;
   notes: string;
   customer: { name: string; company: string; email: string; phone: string };
 };
 
 export const emptyQuoteRequest = (): QuoteRequest => ({
-  cart: {}, guests: 0, eventName: "", eventDate: "", eventTime: "", service: null,
-  address: { street: "", unit: "", city: "", state: "OH", zip: "" }, instructions: "", pickupLocation: "", serviceRequirements: "",
-  warmingKits: 0, disposables: null, notes: "", customer: { name: "", company: "", email: "", phone: "" },
+  cart: {}, guests: 0, eventDate: "", eventTime: "", service: null, address: "", notes: "",
+  customer: { name: "", company: "", email: "", phone: "" },
 });
 
 const text = (max: number) => z.string().trim().max(max);
 export const quoteRequestSchema = z.object({
   cart: z.record(z.string().max(80), z.number().int().min(1).max(cateringQuoteConfig.maxQuantity)).refine((c) => Object.keys(c).length <= 80),
-  guests: z.number().int().min(1).max(cateringQuoteConfig.maxGuests),
-  eventName: text(120),
+  guests: z.number().int().min(0).max(cateringQuoteConfig.maxGuests),
   eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   eventTime: z.string().regex(/^\d{2}:\d{2}$/),
-  service: z.enum(["delivery", "pickup", "staffed"]),
-  address: z.object({ street: text(120), unit: text(60), city: text(60), state: text(2), zip: text(10) }),
-  instructions: text(500), pickupLocation: text(40), serviceRequirements: text(1000),
-  warmingKits: z.number().int().min(0).max(100),
-  disposables: z.enum(["yes", "no"]),
+  service: z.enum(["delivery", "pickup"]).nullable(),
+  address: text(300),
   notes: text(1000),
   customer: z.object({ name: text(100), company: text(120), email: text(255), phone: text(30) }),
 });
@@ -146,84 +129,28 @@ export function formatEventTime(time: string) {
 const emailOk = (s: string) => z.string().email().max(255).safeParse(s.trim()).success;
 const phoneOk = (s: string) => /^[\d\s()+.-]{7,30}$/.test(s.trim()) && s.replace(/\D/g, "").length >= 7;
 
-export function orderBlockers(r: Pick<QuoteRequest, "cart">): string[] {
-  const b: string[] = [];
-  if (quoteLines(r.cart).length === 0) b.push("Add food to your order.");
-  else if (minimumShortfall(r.cart) > 0) b.push(shortfallMessage(minimumShortfall(r.cart)));
-  return b;
-}
-
+/** The only requirements: at least one item, a way to reach the customer, and when the event is. */
 export function quoteBlockers(r: QuoteRequest, now: Date): string[] {
-  const b = orderBlockers(r);
-  if (!Number.isInteger(r.guests) || r.guests < 1) b.push("Enter the number of guests.");
-  const at = eventInstant(r.eventDate, r.eventTime);
-  if (!r.eventDate) b.push("Choose an event date.");
-  if (!r.eventTime) b.push("Choose an event time.");
-  if (r.eventDate && r.eventTime) {
-    // Same-day requests are welcome; only past dates and times are refused.
-    if (at == null || at <= now.getTime()) b.push("The event date and time must be in the future.");
-  }
-  if (!r.service) b.push("Choose delivery, pickup or staffed catering.");
-  if (r.service === "delivery" || r.service === "staffed") {
-    const a = r.address, what = r.service === "delivery" ? "Delivery" : "Event";
-    if (a.street.trim().length < 3) b.push(`${what} address is required.`);
-    if (a.city.trim().length < 2) b.push("City is required.");
-    if (!/^[A-Za-z]{2}$/.test(a.state.trim())) b.push("State is required.");
-    if (!/^\d{5}(-\d{4})?$/.test(a.zip.trim())) b.push("A valid ZIP code is required.");
-  }
-  if (r.service === "pickup" && !locations.some((l) => l.id === r.pickupLocation)) b.push("Choose a pickup location.");
-  if (!Number.isInteger(r.warmingKits) || r.warmingKits < 0) b.push("Warming kit quantity is not valid.");
-  if (!r.disposables) b.push("Tell us whether you would like complimentary disposables.");
+  const b: string[] = [];
+  if (quoteLines(r.cart).length === 0) b.push("Select at least one catering item.");
   if (!r.customer.name.trim()) b.push("Full name is required.");
   if (!emailOk(r.customer.email)) b.push("A valid email address is required.");
   if (!phoneOk(r.customer.phone)) b.push("A valid telephone number is required.");
+  if (!r.eventDate) b.push("Choose an event date.");
+  if (!r.eventTime) b.push("Choose an event time.");
+  if (r.eventDate && r.eventTime) {
+    const at = eventInstant(r.eventDate, r.eventTime);
+    if (at == null || at <= now.getTime()) b.push("The event date and time must be in the future.");
+  }
   return b;
 }
 
-/* ---------- Calculation ---------- */
-export type Quote = {
-  lines: QuoteLine[];
-  food: number;
-  equipment: number;
-  /** null until a service is chosen. */
-  delivery: { kind: "pickup" } | { kind: "staffed" } | ({ kind: "delivery" } & DeliveryFee) | null;
-  /** Catering service charge on the food subtotal. */
-  serviceCharge: number;
-  tax: number | null;
-  estimatedTotal: number;
-  /** A deposit is part of the order payment, never an extra charge. */
-  deposit: number | null;
-  /** Charges that still need manual confirmation; while any exist the total is an estimate. */
-  pending: string[];
-};
+/* ---------- Calculation: selected food only ---------- */
+export type Quote = { lines: QuoteLine[]; food: number };
 
-/** miles: verified one-way driving distance, or null when it has not been verified. */
-export function computeQuote(r: Pick<QuoteRequest, "cart" | "guests" | "service" | "warmingKits">, miles: number | null): Quote {
-  const c = cateringQuoteConfig;
+export function computeQuote(r: Pick<QuoteRequest, "cart">): Quote {
   const lines = quoteLines(r.cart);
-  const food = round2(lines.reduce((s, l) => s + l.total, 0));
-  const equipment = round2(Math.max(0, Math.floor(r.warmingKits) || 0) * warmingKit.unitPrice);
-  const delivery: Quote["delivery"] = r.service === "pickup" ? { kind: "pickup" } : r.service === "staffed" ? { kind: "staffed" } : r.service === "delivery" ? { kind: "delivery", ...deliveryFeeFor(miles) } : null;
-  const deliveryFee = delivery?.kind === "delivery" && delivery.status === "quoted" ? delivery.fee : 0;
-  const serviceCharge = food >= c.minFoodSubtotal ? round2(food * c.serviceCharge.rate) : 0;
-  const tax = c.salesTaxRate == null ? null : round2((food + equipment) * c.salesTaxRate);
-  const estimatedTotal = round2(food + equipment + deliveryFee + serviceCharge + (tax ?? 0));
-  const depositBase = c.deposit.basis === "food" ? food : estimatedTotal;
-  const deposit = depositBase > c.deposit.aboveAmount ? round2(depositBase * c.deposit.rate) : null;
-  const pending: string[] = [];
-  if (delivery?.kind === "delivery" && delivery.status === "pending") pending.push("Delivery fee pending confirmation");
-  if (delivery?.kind === "delivery" && delivery.status === "custom") pending.push("Delivery beyond 20 miles: custom quotation");
-  if (delivery?.kind === "staffed") pending.push("Staffed catering service: quoted separately");
-  if (tax == null) pending.push("Applicable sales tax: confirmed by our catering team");
-  return { lines, food, equipment, delivery, serviceCharge, tax, estimatedTotal, deposit, pending };
-}
-
-export function deliveryText(d: Quote["delivery"]): string {
-  if (!d) return "";
-  if (d.kind === "pickup") return "Pickup · no delivery charge";
-  if (d.kind === "staffed") return "Quoted separately";
-  if (d.status === "quoted") return money(d.fee);
-  return d.status === "custom" ? "Custom quotation" : "Delivery fee pending confirmation";
+  return { lines, food: round2(lines.reduce((s, l) => s + l.total, 0)) };
 }
 
 /* ---------- Quotation reference ---------- */
@@ -234,5 +161,15 @@ export function newQuotationReference(now: Date): string {
   return `ZQ-${localDate(now).slice(2).replace(/-/g, "")}-${Array.from(bytes, (x) => alphabet[x % alphabet.length]).join("")}`;
 }
 
+export const subtotalLabel = "Estimated Food Subtotal";
 export const availabilityNotice = "All catering requests are subject to availability and confirmation by our catering team.";
-export const quotationDisclaimer = "This quotation is subject to availability, final pricing verification and confirmation by Zaki Mediterranean Grill. Your catering order is not confirmed until accepted by our catering team.";
+/** Fine print printed on every preliminary quotation, word for word as approved by the owner. */
+export const importantInformation = {
+  title: "Important Information",
+  paragraphs: [
+    "This preliminary quotation is based on your selected menu items and quantities and is provided for estimation purposes only. Final pricing and arrangements are subject to confirmation based on the number of guests, event requirements, location, delivery distance and availability.",
+    "Applicable sales tax, an 18% service charge, delivery charges and any additional services or equipment requirements will be confirmed in the final quotation.",
+    "Our catering team will contact you personally to review your requirements, finalize your arrangements and confirm any applicable payment or deposit terms.",
+    "Submission of this inquiry does not constitute a confirmed booking or payment commitment.",
+  ],
+};

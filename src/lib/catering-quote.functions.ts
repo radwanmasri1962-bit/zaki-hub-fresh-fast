@@ -11,7 +11,7 @@ const schema = z.object({
   request: quoteRequestSchema,
 });
 
-/** Runs only when the customer presses Send Quotation Request. Prices and minimums are recalculated on the server. */
+/** Runs only when the customer presses Submit Catering Inquiry. The food subtotal is recalculated on the server from the approved menu. */
 export const sendCateringQuotation = createServerFn({ method: "POST" })
   .inputValidator((d) => schema.parse(d))
   .handler(async ({ data }) => submitQuotation(data));
