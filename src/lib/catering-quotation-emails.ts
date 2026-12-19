@@ -11,11 +11,11 @@ export const quotationEmailConfig = {
 
 export type QuotationEmail = { to: string; replyTo: string; subject: string; html: string; text: string };
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
-const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
+export const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 const font = "font-family:Helvetica,Arial,sans-serif";
 
-function layout(body: string) {
+export function layout(body: string) {
   return `<!doctype html><html lang="en"><body style="margin:0;padding:0;background:#f5f3e9;${font};color:#222222">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f3e9"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #d9d2bf;border-top:4px solid #2b593d">
@@ -23,12 +23,12 @@ function layout(body: string) {
 <tr><td style="padding:8px 28px 28px;font-size:15px;line-height:1.55">${body}</td></tr>
 </table></td></tr></table></body></html>`;
 }
-const p = (html: string) => `<p style="margin:0 0 14px">${html}</p>`;
-const facts = (rows: [string, string][]) =>
+export const p = (html: string) => `<p style="margin:0 0 14px">${html}</p>`;
+export const facts = (rows: [string, string][]) =>
   `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;width:100%;background:#f5f3e9;border-left:3px solid #d65313">${rows
     .map(([k, v]) => `<tr><td style="padding:5px 12px;font-size:14px;color:#555555;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:5px 12px 5px 0;font-size:14px;font-weight:bold;width:100%">${esc(v)}</td></tr>`)
     .join("")}</table>`;
-const plain = (rows: [string, string][]) => rows.map(([k, v]) => `${k}: ${v}`).join("\n");
+export const plain = (rows: [string, string][]) => rows.map(([k, v]) => `${k}: ${v}`).join("\n");
 
 /** The two emails for one inquiry. Rows without a value are left out, so no empty placeholders appear. */
 export function quotationEmails({ reference, request: r, quote: q }: QuotationInput): { customer: QuotationEmail; internal: QuotationEmail } {

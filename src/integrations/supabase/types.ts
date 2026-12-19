@@ -81,6 +81,58 @@ export type Database = {
         }
         Relationships: []
       }
+      food_truck_inquiries: {
+        Row: {
+          created_at: string
+          customer_company: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string
+          email_status: string
+          event_address: string
+          event_date: string
+          event_time: string
+          event_type: string
+          guests: string
+          id: string
+          notes: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_company?: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string
+          email_status?: string
+          event_address?: string
+          event_date: string
+          event_time?: string
+          event_type?: string
+          guests?: string
+          id?: string
+          notes?: string
+          request_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_company?: string
+          customer_email?: string
+          customer_name?: string
+          customer_phone?: string
+          email_status?: string
+          event_address?: string
+          event_date?: string
+          event_time?: string
+          event_type?: string
+          guests?: string
+          id?: string
+          notes?: string
+          request_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

@@ -10,7 +10,7 @@ export type SubmitQuotationResult =
 type Input = { requestId: string; reference: string; createdAt: string; trap: string; request: QuoteRequest };
 /** status is the saved email_status: it tells a retry which of the two emails the provider already accepted. */
 type Saved = { id: string; reference: string; createdAt: string; request: QuoteRequest; quote: Quote; status: string };
-type Attachment = { filename: string; content: string; content_id?: string };
+export type Attachment = { filename: string; content: string; content_id?: string };
 
 function base64(bytes: Uint8Array) {
   let s = "";
@@ -19,7 +19,7 @@ function base64(bytes: Uint8Array) {
 }
 
 /** True only when Resend accepted the email. The key stops a repeated request from sending the same email twice. */
-async function sendEmail(apiKey: string, email: QuotationEmail, attachments: Attachment[], idempotencyKey: string) {
+export async function sendEmail(apiKey: string, email: QuotationEmail, attachments: Attachment[], idempotencyKey: string) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },

@@ -8,6 +8,13 @@
       "when": 1797441308715,
       "tag": "0000_create_catering_quotations",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797710605632,
+      "tag": "0001_create_food_truck_inquiries",
+      "breakpoints": true
     }
   ]
 }

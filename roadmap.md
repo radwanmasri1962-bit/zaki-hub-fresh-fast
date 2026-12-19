@@ -54,3 +54,4 @@
 - [x] Homepage: new supplied hero photo, Yelp badge removed, favorites carousel replaced by the reusable seasonal greeting with Worthington holiday opening days; preview only
 - [x] Two static red holiday stamps (Open Christmas, Open New Year) beside the homepage opening announcement and on the Worthington photo on the Locations page only; preview only
 - [x] Catering simplified to an inquiry: no minimums or charges, Estimated Food Subtotal only, Preliminary Catering Quotation PDF with fine print, updated emails and confirmation; preview only
+- [x] Find Our Food Trucks: live StreetFoodFinder schedule (today + upcoming by month), mock data removed, booking form saved and emailed through Resend; preview only, live-site schedule read to be confirmed after publishing
