@@ -1,0 +1,49 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.1.0",
+  "workflowId": "refresh-truck-schedule",
+  "description": "Keeps the Find Our Trucks page up to date with Zaki's public StreetFoodFinder schedule.",
+  "workflowVersion": "v1",
+  "triggers": [
+    {
+      "id": "refresh-truck-schedule-every-30-minutes",
+      "schedule": {
+        "cadence": {
+          "minutes": {
+            "interval": 30
+          }
+        },
+        "timeZone": "America/New_York",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {}
+      }
+    }
+  ],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Refresh truck schedule",
+        "step": {
+          "stepId": "read-streetfoodfinder",
+          "description": "Reads Zaki's public schedule from StreetFoodFinder and saves it for the Find Our Trucks page.\n- Reads only Zaki's own public events, up to 30 days ahead.\n- Replaces the saved schedule only when StreetFoodFinder returns a real schedule.\n- Keeps the last good schedule when StreetFoodFinder cannot be reached, and reports the run as failed.\n- Never contacts StreetFoodFinder more than once every 10 minutes.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false,
+            "timeoutMs": 90000
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}
