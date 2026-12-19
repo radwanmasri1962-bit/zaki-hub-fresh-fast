@@ -133,12 +133,50 @@ export type Database = {
         }
         Relationships: []
       }
+      truck_schedule_snapshots: {
+        Row: {
+          attempted_at: string | null
+          fetched_at: string | null
+          html: string | null
+          last_error: string | null
+          last_status: number | null
+          request_id: number | null
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempted_at?: string | null
+          fetched_at?: string | null
+          html?: string | null
+          last_error?: string | null
+          last_status?: number | null
+          request_id?: number | null
+          source: string
+        }
+        Update: {
+          attempted_at?: string | null
+          fetched_at?: string | null
+          html?: string | null
+          last_error?: string | null
+          last_status?: number | null
+          request_id?: number | null
+          source?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      collect_truck_schedule: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      request_truck_schedule: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

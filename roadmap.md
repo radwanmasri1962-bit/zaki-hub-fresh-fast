@@ -55,3 +55,4 @@
 - [x] Two static red holiday stamps (Open Christmas, Open New Year) beside the homepage opening announcement and on the Worthington photo on the Locations page only; preview only
 - [x] Catering simplified to an inquiry: no minimums or charges, Estimated Food Subtotal only, Preliminary Catering Quotation PDF with fine print, updated emails and confirmation; preview only
 - [x] Find Our Food Trucks: live StreetFoodFinder schedule (today + upcoming by month), mock data removed, booking form saved and emailed through Resend; preview only, live-site schedule read to be confirmed after publishing
+- [x] Find Our Trucks live-site fix: StreetFoodFinder refuses the website hosting (429), so the backend database reads the schedule and the page shows the stored copy with a last-updated time; 30-minute refresh workflow starts on publish

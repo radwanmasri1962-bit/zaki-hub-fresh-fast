@@ -25,7 +25,7 @@ export const Route = createFileRoute("/find-our-trucks")({
       },
     ],
   }),
-  // A failed read becomes ok: false, so the page shows its unavailability notice instead of an empty schedule.
+  // No trustworthy stored schedule becomes ok: false, so the page shows its unavailability notice instead of an empty schedule.
   loader: (): Promise<TruckSchedule> => getTruckSchedule().catch((): TruckSchedule => ({ ok: false })),
   component: TrucksPage,
 });
@@ -115,6 +115,12 @@ function TrucksPage() {
           {schedule.ok ? <p className="text-sm text-muted-foreground">{formatStopDay(schedule.today)}</p> : null}
         </div>
 
+        {schedule.ok && schedule.stale ? (
+          <p data-testid="schedule-stale" role="status" className="mt-4 rounded-xl border border-gold/50 bg-cream px-4 py-3 text-sm text-foreground">
+            We couldn't refresh our live schedule just now. You're seeing the schedule as last updated on {schedule.updatedLabel}.
+          </p>
+        ) : null}
+
         {!schedule.ok ? (
           <div data-testid="schedule-unavailable" className="mt-6 rounded-2xl border border-border/70 bg-card p-6 shadow-card md:p-8">
             <h3 className="text-xl font-bold text-deep">Our Live Schedule Is Temporarily Unavailable</h3>
@@ -169,9 +175,10 @@ function TrucksPage() {
               </p>
             )}
 
-            <p className="mt-6 text-xs text-muted-foreground">
-              Schedule updates live from{" "}
+            <p data-testid="schedule-updated" className="mt-6 text-xs text-muted-foreground">
+              Schedule from{" "}
               <a href={contact.streetFoodFinder} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2 hover:text-primary">StreetFoodFinder</a>.
+              {" "}Last updated {schedule.updatedLabel} (Columbus time).
             </p>
           </div>
         </section>

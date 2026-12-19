@@ -15,6 +15,13 @@
       "when": 1797710605632,
       "tag": "0001_create_food_truck_inquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797712533767,
+      "tag": "0002_truck_schedule_snapshot",
+      "breakpoints": true
     }
   ]
 }
